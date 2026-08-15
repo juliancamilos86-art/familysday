@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Tu carrito - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1 class="section__title">Tu carrito</h1>
+
+    {% if cart|length == 0 %}
+        <p>Tu carrito está vacío. <a href="{% url 'catalog:category_list' %}">Ver catálogo</a></p>
+    {% else %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Color</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.color.name|default:"-" }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.subtotal|floatformat:0 }}</td>
+                    <td>
+                        <form action="{% url 'orders:remove_from_cart' item.key %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn--text">Quitar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="cart-summary">
+            <p>Total: <strong>${{ cart.get_total|floatformat:0 }}</strong></p>
+            <a href="{% url 'orders:checkout' %}" class="btn btn--primary">Continuar a pago</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

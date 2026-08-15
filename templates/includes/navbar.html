@@ -1,0 +1,19 @@
+{% load static %}
+<header class="navbar">
+    <div class="navbar__inner container">
+        <a href="{% url 'core:home' %}" class="navbar__brand">
+            {{ site_name }}
+        </a>
+
+        <nav class="navbar__links">
+            <a href="{% url 'catalog:category_list' %}">Catálogo</a>
+            <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+            <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+        </nav>
+
+        <a href="{% url 'orders:cart_detail' %}" class="navbar__cart" aria-label="Ver carrito">
+            <span class="navbar__cart-icon">🛒</span>
+            <span class="navbar__cart-count">{{ cart_items_count }}</span>
+        </a>
+    </div>
+</header>

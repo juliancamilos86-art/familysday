@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section product-detail" data-product-app>
+
+    <div class="product-detail__gallery">
+        <img data-product-image
+             src="{{ product.default_color.image.url }}"
+             alt="{{ product.name }} - {{ product.default_color.name }}"
+             class="product-detail__main-img">
+    </div>
+
+    <div class="product-detail__info">
+        <p class="product-detail__category">{{ product.category.name }}</p>
+        <h1>{{ product.name }}</h1>
+
+        <div class="product-detail__price">
+            {% if product.is_on_offer %}
+                <span class="product-detail__price--old">${{ product.price|floatformat:0 }}</span>
+                <span class="product-detail__price--offer">${{ product.offer_price|floatformat:0 }}</span>
+            {% else %}
+                <span>${{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+
+        <p class="product-detail__description">{{ product.description }}</p>
+
+        {% if product.colors.all %}
+        <div class="color-selector">
+            <span class="color-selector__label">Color: <strong data-selected-color-name>{{ product.default_color.name }}</strong></span>
+            <div class="color-selector__swatches" role="radiogroup" aria-label="Selecciona un color">
+                {% for color in product.colors.all %}
+                <button type="button"
+                        class="color-swatch {% if color.is_default %}color-swatch--active{% endif %}"
+                        style="--swatch-color: {{ color.hex_code }};"
+                        data-color-id="{{ color.id }}"
+                        data-color-name="{{ color.name }}"
+                        data-color-image="{{ color.image.url }}"
+                        role="radio"
+                        aria-checked="{% if color.is_default %}true{% else %}false{% endif %}"
+                        aria-label="Color {{ color.name }}">
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="add-to-cart-form">
+            {% csrf_token %}
+            <input type="hidden" name="color_id" data-selected-color-input value="{{ product.default_color.id }}">
+            <label>
+                Cantidad
+                <input type="number" name="quantity" value="1" min="1" class="quantity-input">
+            </label>
+            <button type="submit" class="btn btn--primary">Agregar al carrito</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/color-switch.js' %}" defer></script>
+{% endblock %}

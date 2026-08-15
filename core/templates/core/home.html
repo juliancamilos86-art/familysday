@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+{% if banners %}
+<section class="hero-banner">
+    {% for banner in banners %}
+    <a href="{{ banner.link_url|default:'#' }}" class="hero-banner__slide">
+        <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+        <div class="hero-banner__text">
+            <span class="hero-banner__eyebrow">Oferta</span>
+            <h2>{{ banner.title }}</h2>
+            <p>{{ banner.subtitle }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</section>
+{% endif %}
+
+<section class="container section">
+    <h2 class="section__title">Nuestras categorías</h2>
+    <div class="category-grid">
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="category-card">
+            {% if category.icon %}
+                <img src="{{ category.icon.url }}" alt="{{ category.name }}">
+            {% endif %}
+            <span>{{ category.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if offers %}
+<section class="container section">
+    <h2 class="section__title">En oferta</h2>
+    <div class="product-grid">
+        {% for product in offers %}
+            {% include "catalog/includes/product_card.html" with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

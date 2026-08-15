@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: familysday-madrid
+    env: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn familysday.wsgi:application"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SITE_WHATSAPP_NUMBER
+        sync: false
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_PRIVATE_KEY
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+      - key: SISTECREDITO_API_KEY
+        sync: false
+
+databases:
+  - name: familysday-db
+    plan: free

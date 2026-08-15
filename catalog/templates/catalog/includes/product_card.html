@@ -1,0 +1,20 @@
+{% load static %}
+<a href="{{ product.get_absolute_url }}" class="product-card">
+    {% if product.default_color %}
+        <img src="{{ product.default_color.image.url }}" alt="{{ product.name }}" class="product-card__img">
+    {% endif %}
+    {% if product.is_on_offer %}
+        <span class="product-card__badge">Oferta</span>
+    {% endif %}
+    <div class="product-card__body">
+        <h3>{{ product.name }}</h3>
+        <div class="product-card__price">
+            {% if product.is_on_offer %}
+                <span class="product-card__price--old">${{ product.price|floatformat:0 }}</span>
+                <span class="product-card__price--offer">${{ product.offer_price|floatformat:0 }}</span>
+            {% else %}
+                <span>${{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+    </div>
+</a>

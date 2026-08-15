@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Finalizar compra - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1 class="section__title">Finalizar compra</h1>
+
+    <form method="post" class="checkout-form">
+        {% csrf_token %}
+
+        <label>
+            Nombre completo
+            <input type="text" name="customer_name" required>
+        </label>
+
+        <label>
+            Teléfono
+            <input type="tel" name="customer_phone" required>
+        </label>
+
+        <label>
+            Correo (opcional)
+            <input type="email" name="customer_email">
+        </label>
+
+        <label>
+            Dirección de entrega
+            <input type="text" name="address" required>
+        </label>
+
+        <fieldset class="payment-methods">
+            <legend>Método de pago</legend>
+            <label><input type="radio" name="payment_method" value="WOMPI" required> Wompi (tarjeta / PSE)</label>
+            <label><input type="radio" name="payment_method" value="SISTECREDITO"> Sistecrédito</label>
+            <label><input type="radio" name="payment_method" value="ADDI"> Addi</label>
+        </fieldset>
+
+        <p>Total a pagar: <strong>${{ cart.get_total|floatformat:0 }}</strong></p>
+
+        <button type="submit" class="btn btn--primary">Confirmar pedido</button>
+    </form>
+</section>
+{% endblock %}
