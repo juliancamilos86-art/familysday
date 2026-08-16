@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "core",
     "catalog",
     "orders",
+    "accounts",
 ]
 
 MIDDLEWARE = [
@@ -140,6 +141,10 @@ DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 MEDIA_URL = "/media/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "core:home"
+LOGOUT_REDIRECT_URL = "core:home"
 
 # --------------------------------------------------------------------------
 # Datos propios del negocio (usados en context_processor core.site_settings)
