@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -34,7 +35,13 @@ def cart_detail(request):
     return render(request, "orders/cart.html", {"cart": cart})
 
 
+@login_required
 def checkout(request):
+    """
+    Solo clientes con cuenta pueden completar una compra. Si no ha iniciado
+    sesion, @login_required lo manda a accounts:login con ?next= de vuelta
+    aqui mismo, y despues de loguearse regresa directo a terminar su compra.
+    """
     cart = Cart(request)
     if len(cart) == 0:
         messages.info(request, "Tu carrito esta vacio.")
@@ -42,9 +49,10 @@ def checkout(request):
 
     if request.method == "POST":
         order = Order.objects.create(
-            customer_name=request.POST["customer_name"],
+            user=request.user,
+            customer_name=request.POST.get("customer_name") or request.user.get_full_name() or request.user.username,
             customer_phone=request.POST["customer_phone"],
-            customer_email=request.POST.get("customer_email", ""),
+            customer_email=request.POST.get("customer_email") or request.user.email,
             address=request.POST["address"],
             payment_method=request.POST["payment_method"],
             total=cart.get_total(),
