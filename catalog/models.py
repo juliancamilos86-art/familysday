@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from cloudinary.models import CloudinaryField
@@ -62,6 +63,17 @@ class Product(models.Model):
     def default_color(self):
         return self.colors.filter(is_default=True).first() or self.colors.first()
 
+    @property
+    def average_rating(self):
+        approved = self.reviews.filter(is_approved=True)
+        if not approved:
+            return None
+        return round(sum(r.rating for r in approved) / approved.count(), 1)
+
+    @property
+    def approved_reviews(self):
+        return self.reviews.filter(is_approved=True)
+
 
 class ProductColor(models.Model):
     """
@@ -119,3 +131,39 @@ class Banner(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Review(models.Model):
+    """
+    Comentario/resena de un cliente sobre un producto, con calificacion
+    de 1 a 5 estrellas. Solo usuarios autenticados (clientes registrados
+    via la app accounts) pueden dejar una resena, y solo una por producto.
+    """
+
+    RATING_CHOICES = [(i, f"{i} estrella{'s' if i != 1 else ''}") for i in range(1, 6)]
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="reviews")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="product_reviews"
+    )
+    rating = models.PositiveSmallIntegerField("Calificacion", choices=RATING_CHOICES, default=5)
+    comment = models.TextField("Comentario")
+    created_at = models.DateTimeField("Fecha", auto_now_add=True)
+    is_approved = models.BooleanField(
+        "Aprobado",
+        default=True,
+        help_text="Desmarca para ocultar un comentario del sitio publico sin borrarlo.",
+    )
+
+    class Meta:
+        verbose_name = "Reseña"
+        verbose_name_plural = "Reseñas"
+        ordering = ["-created_at"]
+        unique_together = ("product", "user")
+
+    def __str__(self):
+        return f"Reseña de {self.user.username} en {self.product.name}"
+
+    @property
+    def stars(self):
+        return "⭐" * self.rating
