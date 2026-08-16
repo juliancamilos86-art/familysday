@@ -5,13 +5,14 @@
 {% block content %}
 <section class="container section">
     <h1 class="section__title">Finalizar compra</h1>
+    <p class="checkout-form__session">Comprando como <strong>{{ user.username }}</strong></p>
 
     <form method="post" class="checkout-form">
         {% csrf_token %}
 
         <label>
             Nombre completo
-            <input type="text" name="customer_name" required>
+            <input type="text" name="customer_name" value="{{ user.get_full_name|default:user.username }}" required>
         </label>
 
         <label>
@@ -20,8 +21,8 @@
         </label>
 
         <label>
-            Correo (opcional)
-            <input type="email" name="customer_email">
+            Correo
+            <input type="email" name="customer_email" value="{{ user.email }}">
         </label>
 
         <label>
