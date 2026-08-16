@@ -9,6 +9,16 @@
             <a href="{% url 'catalog:category_list' %}">Catálogo</a>
             <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
             <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+            {% if user.is_authenticated %}
+                <span class="navbar__user">Hola, {{ user.username }}</span>
+                <form action="{% url 'accounts:logout' %}" method="post" class="navbar__logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="navbar__logout-btn">Salir</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}">Crear cuenta</a>
+            {% endif %}
         </nav>
 
         <a href="{% url 'orders:cart_detail' %}" class="navbar__cart" aria-label="Ver carrito">
