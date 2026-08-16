@@ -59,6 +59,50 @@
         </form>
     </div>
 </section>
+
+<section class="container section reviews">
+    <h2 class="section__title">
+        Reseñas
+        {% if product.average_rating %}
+            <span class="reviews__average">{{ product.average_rating }} / 5 ⭐ ({{ product.approved_reviews.count }})</span>
+        {% endif %}
+    </h2>
+
+    {% if review_form %}
+        <form method="post" action="{% url 'catalog:add_review' product.slug %}" class="review-form">
+            {% csrf_token %}
+            <label>
+                Calificación
+                {{ review_form.rating }}
+            </label>
+            <label>
+                Comentario
+                {{ review_form.comment }}
+            </label>
+            <button type="submit" class="btn btn--primary">Publicar reseña</button>
+        </form>
+    {% elif user_has_reviewed %}
+        <p>Ya dejaste tu reseña en este producto. ¡Gracias!</p>
+    {% else %}
+        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}">Inicia sesión</a> o
+           <a href="{% url 'accounts:signup' %}">crea una cuenta</a> para dejar tu reseña.</p>
+    {% endif %}
+
+    <div class="review-list">
+        {% for review in product.approved_reviews %}
+        <article class="review-card">
+            <header>
+                <strong>{{ review.user.username }}</strong>
+                <span class="review-card__stars">{{ review.stars }}</span>
+                <time>{{ review.created_at|date:"d/m/Y" }}</time>
+            </header>
+            <p>{{ review.comment }}</p>
+        </article>
+        {% empty %}
+        <p>Este producto todavía no tiene reseñas. ¡Sé el primero en comentar!</p>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}
