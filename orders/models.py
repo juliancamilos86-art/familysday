@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 from catalog.models import Product, ProductColor
@@ -13,6 +14,14 @@ class Order(models.Model):
         (STATUS_FAILED, "Fallido"),
     ]
 
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+        verbose_name="Cliente registrado",
+    )
     customer_name = models.CharField("Nombre del cliente", max_length=150)
     customer_phone = models.CharField("Telefono", max_length=20)
     customer_email = models.EmailField("Correo", blank=True)
