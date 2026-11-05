@@ -3,17 +3,47 @@
 {% block title %}Catálogo - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="container section">
-    <h1 class="section__title">Catálogo completo</h1>
-    <div class="category-grid">
+<section class="container section py-5">
+    <h1 class="section__title text-center mb-5" style="color: #1B2A4A; font-weight: 700; letter-spacing: 1px;">Nuestras Categorías</h1>
+    
+    <div class="row g-4">
         {% for category in categories %}
-        <a href="{{ category.get_absolute_url }}" class="category-card">
-            {% if category.icon %}
-                <img src="{{ category.icon.url }}" alt="{{ category.name }}">
-            {% endif %}
-            <span>{{ category.name }}</span>
-        </a>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="{{ category.get_absolute_url }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden category-card-hover">
+                    <!-- Contenedor de la imagen con altura fija -->
+                    <div style="height: 220px; background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                        {% if category.icon %}
+                            <img src="{{ category.icon.url }}" 
+                                 alt="{{ category.name }}" 
+                                 class="w-100 h-100" 
+                                 style="object-fit: cover; transition: transform 0.4s ease;">
+                        {% else %}
+                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        {% endif %}
+                    </div>
+                    <!-- Texto de la categoría -->
+                    <div class="card-body text-center bg-white py-3">
+                        <h5 class="card-title mb-0" style="color: #1B2A4A; font-weight: 600; font-size: 1.1rem;">{{ category.name }}</h5>
+                    </div>
+                </div>
+            </a>
+        </div>
         {% endfor %}
     </div>
 </section>
+
+<!-- Estilo para el efecto hover premium -->
+<style>
+    .category-card-hover {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .category-card-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important;
+    }
+    .category-card-hover:hover img {
+        transform: scale(1.08);
+    }
+</style>
 {% endblock %}
