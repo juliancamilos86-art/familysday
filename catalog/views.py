@@ -42,6 +42,12 @@ def product_detail(request, slug):
     )
     review_form = ReviewForm() if request.user.is_authenticated and not user_has_reviewed else None
 
+    # NUEVO: Traer productos relacionados (misma categoría, excluyendo el actual)
+    related_products = Product.objects.filter(
+        category=product.category,
+        is_active=True
+    ).exclude(id=product.id).prefetch_related("colors")[:4]
+
     return render(
         request,
         "catalog/product_detail.html",
@@ -49,6 +55,7 @@ def product_detail(request, slug):
             "product": product,
             "review_form": review_form,
             "user_has_reviewed": user_has_reviewed,
+            "related_products": related_products, # <-- Enviamos los relacionados
         },
     )
 
