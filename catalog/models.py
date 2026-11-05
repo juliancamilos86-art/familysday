@@ -148,6 +148,7 @@ class Review(models.Model):
     )
     rating = models.PositiveSmallIntegerField("Calificacion", choices=RATING_CHOICES, default=5)
     comment = models.TextField("Comentario")
+    image = models.ImageField(upload_to='reviews/', blank=True, null=True, verbose_name='Imagen de la reseña')
     created_at = models.DateTimeField("Fecha", auto_now_add=True)
     is_approved = models.BooleanField(
         "Aprobado",
@@ -156,14 +157,14 @@ class Review(models.Model):
     )
 
     class Meta:
-        verbose_name = "Reseña"
-        verbose_name_plural = "Reseñas"
+        verbose_name = "ReseÃ±a"
+        verbose_name_plural = "ReseÃ±as"
         ordering = ["-created_at"]
         unique_together = ("product", "user")
 
     def __str__(self):
-        return f"Reseña de {self.user.username} en {self.product.name}"
+        return f"ReseÃ±a de {self.user.username} en {self.product.name}"
 
     @property
     def stars(self):
-        return "⭐" * self.rating
+        return "â­" * self.rating

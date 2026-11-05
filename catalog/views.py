@@ -42,7 +42,7 @@ def product_detail(request, slug):
     )
     review_form = ReviewForm() if request.user.is_authenticated and not user_has_reviewed else None
 
-    # NUEVO: Traer productos relacionados (misma categoría, excluyendo el actual)
+    # NUEVO: Traer productos relacionados (misma categorÃ­a, excluyendo el actual)
     related_products = Product.objects.filter(
         category=product.category,
         is_active=True
@@ -67,17 +67,17 @@ def add_review(request, slug):
     product = get_object_or_404(Product, slug=slug, is_active=True)
 
     if product.reviews.filter(user=request.user).exists():
-        messages.info(request, "Ya dejaste una reseña en este producto.")
+        messages.info(request, "Ya dejaste una reseÃ±a en este producto.")
         return redirect("catalog:product_detail", slug=slug)
 
-    form = ReviewForm(request.POST)
+    form = ReviewForm(request.POST, request.FILES)
     if form.is_valid():
         review = form.save(commit=False)
         review.product = product
         review.user = request.user
         review.save()
-        messages.success(request, "¡Gracias por tu reseña!")
+        messages.success(request, "Â¡Gracias por tu reseÃ±a!")
     else:
-        messages.error(request, "No se pudo guardar la reseña, revisa los datos.")
+        messages.error(request, "No se pudo guardar la reseÃ±a, revisa los datos.")
 
     return redirect("catalog:product_detail", slug=slug)
