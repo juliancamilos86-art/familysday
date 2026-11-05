@@ -97,7 +97,7 @@
     <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A;">
         reseñas
         {% if product.average_rating %}
-            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 â˜… ({{ product.approved_reviews.count }})</span>
+            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 ★ ({{ product.approved_reviews.count }})</span>
         {% endif %}
     </h2>
 
@@ -115,9 +115,9 @@
             <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar reseña</button>
         </form>
     {% elif user_has_reviewed %}
-        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu reseña en este producto. Â¡Gracias!</p>
+        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu reseña en este producto. ★acias!</p>
     {% else %}
-        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesiÃ³n</a> o
+        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesión</a> o
            <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu reseña.</p>
     {% endif %}
 
@@ -137,7 +137,7 @@
             {% endif %}
         </article>
         {% empty %}
-        <p style="color: #888; font-style: italic;">Este producto todavÃ­a no tiene reseñas. Â¡SÃ© el primero en comentar!</p>
+        <p style="color: #888; font-style: italic;">Este producto todavÃ­a no tiene reseñas. ★© el primero en comentar!</p>
         {% endfor %}
     </div>
 </section>

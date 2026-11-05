@@ -11,14 +11,14 @@
         <div class="col-12 col-sm-6 col-md-4 col-lg-3">
             <a href="{{ category.get_absolute_url }}" class="text-decoration-none">
                 <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden category-card-hover">
-                    <!-- Contenedor de la imagen con altura fija para que cualquier imagen se adapte -->
-                    <div style="height: 220px; width: 100%; background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <!-- Contenedor con background-image para forzar que la imagen llene todo -->
+                    <div class="category-image-container" style="height: 220px; width: 100%; background-color: #f8f9fa; overflow: hidden; position: relative;">
                         {% if category.icon %}
-                            <img src="{{ category.icon.url }}" 
-                                 alt="{{ category.name }}" 
-                                 style="width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.4s ease;">
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('{{ category.icon.url }}'); background-size: cover; background-position: center; transition: transform 0.4s ease;" class="category-bg-img"></div>
                         {% else %}
-                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            <div class="d-flex align-items-center justify-content-center h-100">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
                         {% endif %}
                     </div>
                     <!-- Texto de la categoría -->
@@ -41,7 +41,7 @@
         transform: translateY(-8px);
         box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important;
     }
-    .category-card-hover:hover img {
+    .category-card-hover:hover .category-bg-img {
         transform: scale(1.08);
     }
 </style>
