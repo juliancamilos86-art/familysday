@@ -3,43 +3,79 @@
 {% block title %}Finalizar compra - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="container section">
-    <h1 class="section__title">Finalizar compra</h1>
-    <p class="checkout-form__session">Comprando como <strong>{{ user.username }}</strong></p>
+<section class="container py-5">
+    <h1 class="section__title text-center mb-4" style="color: #1B2A4A; font-weight: 700;">Finalizar compra</h1>
+    <p class="text-center text-muted mb-5">Comprando como <strong style="color: #1B2A4A;">{{ user.username }}</strong></p>
 
-    <form method="post" class="checkout-form">
-        {% csrf_token %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <form method="post" id="checkout-form" class="card border-0 shadow-lg rounded-4 p-4 p-md-5" style="background: #fff;">
+                {% csrf_token %}
 
-        <label>
-            Nombre completo
-            <input type="text" name="customer_name" value="{{ user.get_full_name|default:user.username }}" required>
-        </label>
+                <h4 class="mb-4" style="color: #1B2A4A; font-weight: 700;">Datos de envío</h4>
 
-        <label>
-            Teléfono
-            <input type="tel" name="customer_phone" required>
-        </label>
+                <div class="row g-4 mb-4">
+                    <div class="col-12">
+                        <label class="form-label fw-bold" style="color: #1B2A4A;">Nombre completo</label>
+                        <input type="text" name="customer_name" value="{{ user.get_full_name|default:user.username }}" class="form-control form-control-lg rounded-3 w-100" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold" style="color: #1B2A4A;">Teléfono (WhatsApp)</label>
+                        <input type="tel" name="customer_phone" class="form-control form-control-lg rounded-3 w-100" placeholder="Ej: 3203407607" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold" style="color: #1B2A4A;">Correo electrónico</label>
+                        <input type="email" name="customer_email" value="{{ user.email }}" class="form-control form-control-lg rounded-3 w-100">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold" style="color: #1B2A4A;">Dirección de entrega</label>
+                        <input type="text" name="address" class="form-control form-control-lg rounded-3 w-100" placeholder="Ej: Cra 21 # 6-65, Barrio Sosiego, Madrid" required>
+                    </div>
+                </div>
 
-        <label>
-            Correo
-            <input type="email" name="customer_email" value="{{ user.email }}">
-        </label>
+                <h4 class="mb-4 mt-2" style="color: #1B2A4A; font-weight: 700;">Método de pago</h4>
 
-        <label>
-            Dirección de entrega
-            <input type="text" name="address" required>
-        </label>
+                <div class="payment-methods mb-4">
+                    <!-- Wompi -->
+                    <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100" style="cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#f1c40f'" onmouseout="this.style.borderColor='#dee2e6'">
+                        <input type="radio" name="payment_method" value="WOMPI" required class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
+                        <span class="fw-semibold" style="color: #1B2A4A;">Wompi (Tarjeta / PSE)</span>
+                    </label>
+                    
+                    <!-- Addi -->
+                    <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100" style="cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#f1c40f'" onmouseout="this.style.borderColor='#dee2e6'">
+                        <input type="radio" name="payment_method" value="ADDI" class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Addi_logo.png/320px-Addi_logo.png" alt="Addi" style="height: 24px;">
+                        <span class="fw-semibold" style="color: #1B2A4A;">Paga en cuotas con Addi</span>
+                    </label>
+                    
+                    <!-- Sistecrédito -->
+                    <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100" style="cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#f1c40f'" onmouseout="this.style.borderColor='#dee2e6'">
+                        <input type="radio" name="payment_method" value="SISTECREDITO" class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
+                        <img src="https://sistecredito.com/wp-content/uploads/2023/03/Logo-Sistecredito.png" alt="Sistecrédito" style="height: 24px;">
+                        <span class="fw-semibold" style="color: #1B2A4A;">Financia con Sistecrédito</span>
+                    </label>
+                </div>
 
-        <fieldset class="payment-methods">
-            <legend>Método de pago</legend>
-            <label><input type="radio" name="payment_method" value="WOMPI" required> Wompi (tarjeta / PSE)</label>
-            <label><input type="radio" name="payment_method" value="SISTECREDITO"> Sistecrédito</label>
-            <label><input type="radio" name="payment_method" value="ADDI"> Addi</label>
-        </fieldset>
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-4" style="background: #f8f9fa;">
+                    <span class="fs-5 fw-bold" style="color: #1B2A4A;">Total a pagar:</span>
+                    <span class="fs-4 fw-bold" style="color: #1B2A4A;">${{ cart.get_total|floatformat:0 }}</span>
+                </div>
 
-        <p>Total a pagar: <strong>${{ cart.get_total|floatformat:0 }}</strong></p>
-
-        <button type="submit" class="btn btn--primary">Confirmar pedido</button>
-    </form>
+                <button type="submit" class="btn btn-lg w-100 rounded-3 fw-bold" style="background-color: #f1c40f; color: #1B2A4A; padding: 14px;">
+                    Confirmar pedido y notificar por WhatsApp
+                </button>
+            </form>
+        </div>
+    </div>
 </section>
+
+<!-- Script para redirigir a WhatsApp después de crear el pedido -->
+<script>
+document.getElementById('checkout-form').addEventListener('submit', function(e) {
+    // No prevenimos el envío, dejamos que Django cree el pedido
+    // Pero capturamos los datos para enviarlos a WhatsApp después
+    // (Esto se manejará en la vista de Django, redirigiendo directamente)
+});
+</script>
 {% endblock %}

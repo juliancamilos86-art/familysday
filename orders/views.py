@@ -2,9 +2,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.conf import settings
+import urllib.parse
 
 from catalog.models import Product, ProductColor
 from payments import wompi
+from payments.addi import AddiGateway
+from payments.sistecredito import SistecreditoGateway
 
 from .cart import Cart
 from .models import Order, OrderItem
@@ -66,15 +70,55 @@ def checkout(request):
                 unit_price=item["unit_price"],
             )
 
+        # --- LÓGICA DE PAGOS ---
         if order.payment_method == "WOMPI":
             checkout_url = wompi.build_checkout_url(order)
             cart.clear()
             return redirect(checkout_url)
 
-        # Sistecredito / Addi: se maneja como solicitud manual de credito,
-        # el asesor comercial contacta al cliente (ver payments/sistecredito.py).
+        elif order.payment_method == "ADDI":
+            resultado = AddiGateway.crear_pago(order)
+            cart.clear()
+            if "error" in resultado:
+                messages.error(request, resultado["error"])
+                return redirect("orders:checkout")
+            if "redirect_url" in resultado:
+                return redirect(resultado["redirect_url"])
+            return redirect("orders:order_confirmation", order_id=order.id)
+
+        elif order.payment_method == "SISTECREDITO":
+            resultado = SistecreditoGateway.crear_pago(order)
+            cart.clear()
+            if "error" in resultado:
+                messages.error(request, resultado["error"])
+                return redirect("orders:checkout")
+            if "redirectUrl" in resultado:
+                return redirect(resultado["redirectUrl"])
+            return redirect("orders:order_confirmation", order_id=order.id)
+
+        # --- LÓGICA DE WHATSAPP (Para cualquier método o si falla algo) ---
         cart.clear()
-        return redirect("orders:order_confirmation", order_id=order.id)
+        
+        whatsapp_number = getattr(settings, 'SITE_WHATSAPP_NUMBER', '573203407607')
+        
+        mensaje = "Hola Family's Day! Quiero confirmar mi pedido:\n\n"
+        mensaje += f"*Pedido:* #{order.id}\n"
+        mensaje += f"*Cliente:* {order.customer_name}\n"
+        mensaje += f"*Teléfono:* {order.customer_phone}\n"
+        mensaje += f"*Dirección:* {order.address}\n"
+        mensaje += f"*Método de pago:* {order.payment_method}\n"
+        mensaje += f"*Total:* ${order.total}\n\n"
+        mensaje += "*Productos:*\n"
+        
+        for item in order.items.all():
+            mensaje += f"- {item.quantity}x {item.product.name} (${item.unit_price})\n"
+        
+        mensaje += "\nPor favor, confírmenme la disponibilidad y el envío. ¡Gracias!"
+        
+        mensaje_encoded = urllib.parse.quote(mensaje)
+        whatsapp_url = f"https://wa.me/{whatsapp_number}?text={mensaje_encoded}"
+        
+        return redirect(whatsapp_url)
 
     return render(request, "orders/checkout.html", {"cart": cart})
 
