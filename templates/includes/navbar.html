@@ -2,13 +2,16 @@
 <header class="navbar">
     <div class="navbar__inner container">
         <a href="{% url 'core:home' %}" class="navbar__brand">
-            {{ site_name }}
+            <strong>{{ site_name }}</strong>
         </a>
 
         <nav class="navbar__links">
             <a href="{% url 'catalog:category_list' %}">Catálogo</a>
             <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
             <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+        </nav>
+
+        <div class="navbar__actions">
             {% if user.is_authenticated %}
                 <span class="navbar__user">Hola, {{ user.username }}</span>
                 <form action="{% url 'accounts:logout' %}" method="post" class="navbar__logout-form">
@@ -16,14 +19,16 @@
                     <button type="submit" class="navbar__logout-btn">Salir</button>
                 </form>
             {% else %}
-                <a href="{% url 'accounts:login' %}">Iniciar sesión</a>
-                <a href="{% url 'accounts:signup' %}">Crear cuenta</a>
+                <a href="{% url 'accounts:login' %}" class="navbar__link">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}" class="navbar__link">Crear cuenta</a>
             {% endif %}
-        </nav>
-
-        <a href="{% url 'orders:cart_detail' %}" class="navbar__cart" aria-label="Ver carrito">
-            <span class="navbar__cart-icon">🛒</span>
-            <span class="navbar__cart-count">{{ cart_items_count }}</span>
-        </a>
+            
+            <a href="{% url 'orders:cart_detail' %}" class="navbar__cart" aria-label="Ver carrito">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                </svg>
+                <span class="navbar__cart-count">{{ cart_items_count }}</span>
+            </a>
+        </div>
     </div>
 </header>

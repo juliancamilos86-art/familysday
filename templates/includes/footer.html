@@ -1,18 +1,74 @@
-<footer class="footer">
-    <div class="footer__inner container">
-        <div class="footer__col">
-            <h3>{{ site_name }}</h3>
-            <p>{{ site_address }}</p>
+<footer class="footer-premium" style="background-color: #0d1b2a; color: #fff; padding: 4rem 0 2rem;">
+    <div class="container">
+        <!-- Métodos de Pago -->
+        <div class="text-center mb-5">
+            <p class="text-white-50 mb-4">Aceptamos múltiples métodos de pago y crédito para tu comodidad.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-4 align-items-center">
+                <span class="fw-bold fs-4" style="color: #FF6600;">Addi</span>
+                <span class="fw-bold fs-4" style="color: #3498db;">Sistecrédito</span>
+                <span class="fw-bold fs-4 text-white">VISA</span>
+                <span class="fw-bold fs-4 text-white">Mastercard</span>
+                <span class="fw-bold fs-4 text-white">PSE</span>
+                <span class="fw-bold fs-4 text-white">Bancolombia</span>
+                <span class="fw-bold fs-4 text-white">Efecty</span>
+            </div>
         </div>
-        <div class="footer__col">
-            <h3>Síguenos</h3>
-            <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
-            <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+
+        <hr style="border-color: rgba(255,255,255,0.1);">
+
+        <!-- Columnas de Información -->
+        <div class="row g-4 mb-5 mt-4">
+            <div class="col-md-3">
+                <h5 class="fw-bold mb-3">{{ site_name }}</h5>
+                <p class="text-white-50 small">{{ site_address }}</p>
+                <div class="d-flex gap-3 mt-3">
+                    {% if site_facebook_url %}
+                    <a href="{{ site_facebook_url }}" target="_blank" rel="noopener" class="text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                            <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                    {% if site_tiktok_url %}
+                    <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener" class="text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-tiktok" viewBox="0 0 16 16">
+                            <path d="M9 0h1.98c.144.715.54 1.617 1.235 2.512C12.895 3.389 13.797 4 15 4v2c-1.753 0-3.07-.814-4-1.829V11a5 5 0 1 1-5-5v2a3 3 0 1 0 3 3V0Z"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3 text-warning">Políticas</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">PQR y Garantías</a></li>
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Políticas de Privacidad</a></li>
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Datos de Contacto</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3 text-warning">Te puede interesar</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="{% url 'core:home' %}" class="text-white-50 text-decoration-none">Inicio</a></li>
+                    <li class="mb-2"><a href="{% url 'catalog:category_list' %}" class="text-white-50 text-decoration-none">Catálogo</a></li>
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Blog</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3 text-warning">Suscríbete a la newsletter</h6>
+                <p class="text-white-50 small mb-3">Y recibe nuestras ofertas y mejor contenido</p>
+                <div class="input-group">
+                    <input type="email" class="form-control" placeholder="Dirección de correo electrónico" aria-label="Email">
+                    <button class="btn btn-warning" type="button">→</button>
+                </div>
+            </div>
         </div>
-        <div class="footer__col">
-            <h3>Entregas</h3>
-            <p>Servicio de entregas y acarreos dentro y fuera de Madrid, Cundinamarca.</p>
+
+        <hr style="border-color: rgba(255,255,255,0.1);">
+
+        <!-- Copyright -->
+        <div class="text-center text-white-50 small mt-4">
+            &copy; {% now "Y" %} {{ site_name }}. Todos los derechos reservados.
         </div>
     </div>
-    <p class="footer__legal">&copy; {{ site_name }}. Todos los derechos reservados.</p>
 </footer>
