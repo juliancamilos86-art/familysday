@@ -27,10 +27,10 @@
         {% endif %}
 
         {% block content %}{% endblock %}
-    </main>
+    </main>`n    {% include "includes/social_buttons.html" %}
 
     {% include "includes/footer.html" %}
-    {% include "includes/whatsapp_button.html" %}
+    
 
     <script src="{% static 'js/main.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
