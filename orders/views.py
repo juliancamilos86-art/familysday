@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.conf import settings
+import logging
 import urllib.parse
 
 from catalog.models import Product, ProductColor
@@ -12,6 +13,8 @@ from payments.sistecredito import SistecreditoGateway
 
 from .cart import Cart
 from .models import Order, OrderItem
+
+logger = logging.getLogger(__name__)
 
 
 @require_POST
@@ -71,30 +74,22 @@ def checkout(request):
             )
 
         # --- LÓGICA DE PAGOS ---
-        if order.payment_method == "WOMPI":
-            checkout_url = wompi.build_checkout_url(order)
-            cart.clear()
-            return redirect(checkout_url)
+        # Si la pasarela falla o faltan credenciales, el pedido NO se pierde:
+        # se sigue al flujo de WhatsApp con asesor y el carrito se vacia al final.
+        gateway_url = None
+        try:
+            if order.payment_method == "WOMPI":
+                gateway_url = wompi.build_checkout_url(order)
+            elif order.payment_method == "ADDI":
+                gateway_url = AddiGateway.crear_pago(order).get("redirect_url")
+            elif order.payment_method == "SISTECREDITO":
+                gateway_url = SistecreditoGateway.crear_pago(order).get("redirectUrl")
+        except Exception:
+            logger.exception("Fallo al iniciar el pago del pedido %s", order.id)
 
-        elif order.payment_method == "ADDI":
-            resultado = AddiGateway.crear_pago(order)
+        if gateway_url:
             cart.clear()
-            if "error" in resultado:
-                messages.error(request, resultado["error"])
-                return redirect("orders:checkout")
-            if "redirect_url" in resultado:
-                return redirect(resultado["redirect_url"])
-            return redirect("orders:order_confirmation", order_id=order.id)
-
-        elif order.payment_method == "SISTECREDITO":
-            resultado = SistecreditoGateway.crear_pago(order)
-            cart.clear()
-            if "error" in resultado:
-                messages.error(request, resultado["error"])
-                return redirect("orders:checkout")
-            if "redirectUrl" in resultado:
-                return redirect(resultado["redirectUrl"])
-            return redirect("orders:order_confirmation", order_id=order.id)
+            return redirect(gateway_url)
 
         # --- LÓGICA DE WHATSAPP (Para cualquier método o si falla algo) ---
         cart.clear()

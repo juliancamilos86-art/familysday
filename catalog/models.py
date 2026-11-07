@@ -1,5 +1,10 @@
 from django.conf import settings
+from decimal import Decimal
+
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 from django.urls import reverse
 from cloudinary.models import CloudinaryField
 
@@ -54,10 +59,39 @@ class Product(models.Model):
         return reverse("catalog:product_detail", args=[self.slug])
 
     @property
+    def best_promotion(self):
+        """Mejor promocion vigente (por fechas) que aplica a este producto o a su categoria."""
+        if not hasattr(self, "_best_promo"):
+            now = timezone.now()
+            self._best_promo = (
+                Promotion.objects.filter(is_active=True, starts_at__lte=now, ends_at__gte=now)
+                .filter(Q(products=self) | Q(categories=self.category_id))
+                .distinct()
+                .order_by("-percent")
+                .first()
+            )
+        return self._best_promo
+
+    @property
     def current_price(self):
+        """El menor entre: precio normal, precio de oferta manual y precio con promocion."""
+        candidates = [self.price]
         if self.is_on_offer and self.offer_price:
-            return self.offer_price
-        return self.price
+            candidates.append(self.offer_price)
+        promo = self.best_promotion
+        if promo:
+            candidates.append((self.price * (100 - promo.percent) / 100).quantize(Decimal("1")))
+        return min(candidates)
+
+    @property
+    def has_discount(self):
+        return self.current_price < self.price
+
+    @property
+    def discount_percent(self):
+        if not self.has_discount:
+            return 0
+        return int(round((1 - self.current_price / self.price) * 100))
 
     @property
     def default_color(self):
@@ -168,3 +202,45 @@ class Review(models.Model):
     @property
     def stars(self):
         return "⭐" * self.rating
+
+
+class Promotion(models.Model):
+    """
+    Descuento por porcentaje con fechas de inicio y fin. Aplica a los productos
+    elegidos y/o a todos los productos de las categorias elegidas. Una promocion
+    sin productos ni categorias no aplica a nada. Si un producto cae en varias
+    promociones vigentes, gana la de mayor porcentaje. El precio con descuento
+    se usa tambien en el carrito y en el cobro.
+    """
+
+    name = models.CharField("Nombre de la promocion", max_length=120)
+    percent = models.PositiveSmallIntegerField(
+        "Descuento (%)", validators=[MinValueValidator(1), MaxValueValidator(90)]
+    )
+    products = models.ManyToManyField(
+        Product, blank=True, related_name="promotions", verbose_name="Productos"
+    )
+    categories = models.ManyToManyField(
+        Category,
+        blank=True,
+        related_name="promotions",
+        verbose_name="Categorias completas",
+        help_text="Todos los productos de estas categorias entran en la promocion.",
+    )
+    starts_at = models.DateTimeField("Inicio")
+    ends_at = models.DateTimeField("Fin")
+    is_active = models.BooleanField("Activa", default=True)
+    show_countdown = models.BooleanField("Mostrar cuenta regresiva en el inicio", default=True)
+
+    class Meta:
+        verbose_name = "Promocion"
+        verbose_name_plural = "Promociones"
+        ordering = ["-starts_at"]
+
+    def __str__(self):
+        return f"{self.name} (-{self.percent}%)"
+
+    @property
+    def is_running(self):
+        now = timezone.now()
+        return self.is_active and self.starts_at <= now <= self.ends_at

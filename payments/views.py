@@ -14,7 +14,7 @@ def iniciar_pago_addi(request, order_id):
         order = Order.objects.get(id=order_id, user=request.user)
     except Order.DoesNotExist:
         messages.error(request, "Pedido no encontrado.")
-        return redirect("orders:cart")
+        return redirect("orders:cart_detail")
 
     resultado = AddiGateway.crear_pago(order)
     
@@ -35,7 +35,7 @@ def iniciar_pago_sistecredito(request, order_id):
         order = Order.objects.get(id=order_id, user=request.user)
     except Order.DoesNotExist:
         messages.error(request, "Pedido no encontrado.")
-        return redirect("orders:cart")
+        return redirect("orders:cart_detail")
 
     resultado = SistecreditoGateway.crear_pago(order)
     
@@ -52,9 +52,9 @@ def iniciar_pago_sistecredito(request, order_id):
 def retorno_addi(request):
     # Aquí Addi redirige después del pago
     # Se debe validar el estado de la transacción con la API
-    messages.success(request, "Pago con Addi procesado. Verifica tu correo.")
+    messages.success(request, "Recibimos tu solicitud con Addi. Te confirmaremos el estado del pedido por WhatsApp.")
     return redirect("core:home")
 
 def retorno_sistecredito(request):
-    messages.success(request, "Pago con Sistecrédito procesado. Verifica tu correo.")
+    messages.success(request, "Recibimos tu solicitud con Sistecrédito. Te confirmaremos el estado del pedido por WhatsApp.")
     return redirect("core:home")

@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Category, Product, ProductColor, ProductGalleryImage, Banner, Review
+from django.utils import timezone
+
+from .models import Category, Product, ProductColor, ProductGalleryImage, Banner, Review, Promotion
 
 
 @admin.register(Category)
@@ -55,3 +57,23 @@ class ReviewAdmin(admin.ModelAdmin):
     list_display = ("product", "user", "rating", "is_approved", "created_at")
     list_filter = ("is_approved", "rating")
     search_fields = ("product__name", "user__username", "comment")
+
+
+@admin.register(Promotion)
+class PromotionAdmin(admin.ModelAdmin):
+    list_display = ("name", "percent", "starts_at", "ends_at", "is_active", "estado")
+    list_editable = ("is_active",)
+    list_filter = ("is_active",)
+    search_fields = ("name",)
+    filter_horizontal = ("products", "categories")
+
+    def estado(self, obj):
+        now = timezone.now()
+        if not obj.is_active:
+            return "Pausada"
+        if now < obj.starts_at:
+            return "Programada"
+        if now > obj.ends_at:
+            return "Terminada"
+        return "En curso"
+    estado.short_description = "Estado"

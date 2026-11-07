@@ -5,7 +5,7 @@
         <!-- Logo / Marca (Izquierda) -->
         <a href="{% url 'core:home' %}" class="navbar__brand text-white text-decoration-none d-flex align-items-center">
             {% if config.logo %}
-                <img src="{{ config.logo.url }}" alt="{{ site_name }}" style="max-height: 55px; width: auto; object-fit: contain;">
+                <span class="d-inline-flex align-items-center" style="background:#fff; padding:6px 14px; border-radius:12px;"><img src="{{ config.logo.url }}" alt="{{ site_name }}" style="max-height: 44px; width: auto; object-fit: contain;"></span>
             {% else %}
                 <span class="fw-bold fs-4">{{ site_name }}</span>
             {% endif %}

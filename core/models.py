@@ -39,6 +39,28 @@ class ConfiguracionSitio(models.Model):
     inspiracion_imagen_2 = CloudinaryField("Imagen Inspiración 2", blank=True, null=True)
     inspiracion_imagen_3 = CloudinaryField("Imagen Inspiración 3", blank=True, null=True)
 
+    # --- Franja de anuncio superior ---
+    anuncio_activo = models.BooleanField("Mostrar franja de anuncio", default=True)
+    anuncio_texto = models.CharField(
+        "Texto de la franja de anuncio", max_length=150,
+        default="Somos importadores directos · Despachamos a toda Colombia",
+    )
+
+    # --- Seccion para compras de alto volumen ---
+    mayorista_titulo = models.CharField("Titulo alto volumen", max_length=120, default="¿Compras al por mayor o para proyectos?")
+    mayorista_texto = models.TextField(
+        "Texto alto volumen", blank=True,
+        default="Hoteles, oficinas y constructoras: te cotizamos por volumen con entrega programada.",
+    )
+    mayorista_boton = models.CharField("Boton alto volumen", max_length=50, default="Cotizar por WhatsApp")
+
+    # --- Llamado final ---
+    cta_titulo = models.CharField("Titulo del llamado final", max_length=120, default="Renueva tu hogar hoy")
+    cta_texto = models.TextField(
+        "Texto del llamado final", blank=True,
+        default="Escríbenos y un asesor te ayuda a elegir, con financiación y envío a toda Colombia.",
+    )
+
     class Meta:
         verbose_name = "Configuración del Sitio"
         verbose_name_plural = "Configuración del Sitio"
