@@ -20,3 +20,9 @@ media/
 .DS_Store
 venv/
 .env
+# Agregado 2026-11-07
+*.bak
+_backup_*/
+ANALISIS_*.txt
+_diag_tmp.py
+PARA_CLAUDE_*.txt

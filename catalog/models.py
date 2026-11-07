@@ -157,14 +157,14 @@ class Review(models.Model):
     )
 
     class Meta:
-        verbose_name = "ReseÃ±a"
-        verbose_name_plural = "ReseÃ±as"
+        verbose_name = "Reseña"
+        verbose_name_plural = "Reseñas"
         ordering = ["-created_at"]
         unique_together = ("product", "user")
 
     def __str__(self):
-        return f"ReseÃ±a de {self.user.username} en {self.product.name}"
+        return f"Reseña de {self.user.username} en {self.product.name}"
 
     @property
     def stars(self):
-        return "â­" * self.rating
+        return "⭐" * self.rating

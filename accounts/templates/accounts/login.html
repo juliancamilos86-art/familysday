@@ -3,21 +3,57 @@
 {% block title %}Iniciar sesión - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="container section auth-form">
-    <h1 class="section__title">Iniciar sesión</h1>
-
-    <form method="post" class="checkout-form">
-        {% csrf_token %}
-        {% for field in form %}
-        <label>
-            {{ field.label }}
-            {{ field }}
-            {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
-        </label>
-        {% endfor %}
-        <button type="submit" class="btn btn--primary">Entrar</button>
-    </form>
-
-    <p>¿No tienes cuenta? <a href="{% url 'accounts:signup' %}">Regístrate aquí</a></p>
+<section class="auth-wrap">
+    <div class="auth-card" data-mode="login">
+        <h1 class="auth-title">Iniciar sesión</h1>
+        <p class="auth-subtitle">Accede a tu cuenta para ver tus pedidos y finalizar tus compras.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+    <div class="auth-alert" role="alert">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for field in form %}
+    <div class="auth-field{% if field.errors %} has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="auth-error">{{ error }}</div>{% endfor %}
+        {% if field.help_text %}<div class="auth-help">{{ field.help_text|safe }}</div>{% endif %}
+    </div>
+{% endfor %}
+            <button type="submit" class="auth-submit">Entrar</button>
+        </form>
+        <p class="auth-switch">¿No tienes cuenta? <a href="{% url 'accounts:signup' %}">Regístrate aquí</a></p>
+    </div>
 </section>
+<script>
+(function () {
+    var map = { username: 'username', email: 'email' };
+    document.querySelectorAll('.auth-card input').forEach(function (el) {
+        if (el.type === 'hidden') { return; }
+        var n = el.name;
+        if (map[n]) { el.setAttribute('autocomplete', map[n]); }
+        if (el.type === 'password') {
+            var isLogin = document.querySelector('.auth-card[data-mode="login"]') !== null;
+            el.setAttribute('autocomplete', (isLogin || n !== 'password1' && n !== 'password2') && isLogin ? 'current-password' : 'new-password');
+            var wrap = document.createElement('div');
+            wrap.className = 'auth-pass';
+            el.parentNode.insertBefore(wrap, el);
+            wrap.appendChild(el);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'auth-pass__toggle';
+            btn.textContent = 'Mostrar';
+            btn.setAttribute('aria-label', 'Mostrar u ocultar contraseña');
+            btn.addEventListener('click', function () {
+                var show = el.type === 'password';
+                el.type = show ? 'text' : 'password';
+                btn.textContent = show ? 'Ocultar' : 'Mostrar';
+            });
+            wrap.appendChild(btn);
+        }
+    });
+    var first = document.querySelector('.auth-card input:not([type=hidden])');
+    if (first) { first.focus(); }
+})();
+</script>
 {% endblock %}

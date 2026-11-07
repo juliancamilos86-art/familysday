@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name='review',
-            options={'ordering': ['-created_at'], 'verbose_name': 'ReseÃ±a', 'verbose_name_plural': 'ReseÃ±as'},
+            options={'ordering': ['-created_at'], 'verbose_name': 'Reseña', 'verbose_name_plural': 'Reseñas'},
         ),
         migrations.AddField(
             model_name='review',

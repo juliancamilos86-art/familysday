@@ -6,7 +6,7 @@
 {% block content %}
 <section class="container section product-detail" data-product-app>
 
-    <!-- GALERÃA DE IMAGEN (Agrandada y Clickeable) -->
+    <!-- GALERÍA DE IMAGEN (Agrandada y Clickeable) -->
     <div class="product-detail__gallery">
         <img data-product-image
              src="{{ product.default_color.image.url }}"
@@ -69,7 +69,7 @@
     <img id="modalImage" style="max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 0 20px rgba(255,255,255,0.2);">
 </div>
 
-<!-- SECCIÃ“N DE PRODUCTOS RELACIONADOS -->
+<!-- SECCIÓN DE PRODUCTOS RELACIONADOS -->
 {% if related_products %}
 <section class="container section related-products" style="margin-top: 4rem; border-top: 1px solid #eee; padding-top: 3rem;">
     <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">También te puede interesar</h2>
@@ -92,7 +92,7 @@
 </section>
 {% endif %}
 
-<!-- SECCIÃ“N DE RESEÃ‘AS -->
+<!-- SECCIÓN DE RESEÑAS -->
 <section class="container section reviews" style="margin-top: 4rem;">
     <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A;">
         reseñas
@@ -137,7 +137,7 @@
             {% endif %}
         </article>
         {% empty %}
-        <p style="color: #888; font-style: italic;">Este producto todavÃ­a no tiene reseñas. ★© el primero en comentar!</p>
+        <p style="color: #888; font-style: italic;">Este producto todavía no tiene reseñas. ★© el primero en comentar!</p>
         {% endfor %}
     </div>
 </section>
@@ -183,7 +183,7 @@
             swatch.addEventListener('click', function() {
                 const newImage = this.getAttribute('data-color-image');
                 if (newImage) {
-                    // PequeÃ±o retraso para que el otro script actualice primero la imagen principal
+                    // Pequeño retraso para que el otro script actualice primero la imagen principal
                     setTimeout(() => {
                         modalImg.src = newImage;
                     }, 50);
