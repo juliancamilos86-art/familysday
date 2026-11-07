@@ -5,7 +5,7 @@
 
 {% block content %}
 
-<!-- 1. BARRA DE ANUNCIOS SUPERIOR (Estilo Zona Gamer) -->
+<!-- 1. BARRA DE ANUNCIOS SUPERIOR -->
 <div class="top-announcement-bar" style="background-color: #000; color: #fff; padding: 12px 0; text-align: center; font-size: 0.95rem; font-weight: 500; letter-spacing: 0.5px;">
     Somos Importadores Directos - Despachamos a toda Colombia - Modelos Exclusivos
 </div>
@@ -14,14 +14,11 @@
 {% if banners %}
 <section class="hero-slider position-relative" style="min-height: 70vh;">
     <div id="bannerCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
-        <!-- Indicadores -->
         <div class="carousel-indicators">
             {% for banner in banners %}
             <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-current="true" aria-label="Slide {{ forloop.counter }}"></button>
             {% endfor %}
         </div>
-        
-        <!-- Slides -->
         <div class="carousel-inner">
             {% for banner in banners %}
             <div class="carousel-item {% if forloop.first %}active{% endif %}">
@@ -48,8 +45,6 @@
             </div>
             {% endfor %}
         </div>
-        
-        <!-- Controles -->
         {% if banners|length > 1 %}
         <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -78,7 +73,24 @@
 </section>
 {% endif %}
 
-<!-- 3. SECCIÓN DE CATEGORÍAS -->
+<!-- 3. FRANJA DE BENEFICIOS (Diseños de Vanguardia, Importadores, Envíos) -->
+<section style="background-color: #1a1a1a; padding: 1.5rem 0;">
+    <div class="container">
+        <div class="row text-center text-white">
+            <div class="col-md-4 mb-2 mb-md-0">
+                <span class="fw-bold" style="letter-spacing: 1px;">DISEÑOS DE VANGUARDIA</span>
+            </div>
+            <div class="col-md-4 mb-2 mb-md-0">
+                <span class="fw-bold" style="letter-spacing: 1px;">IMPORTADORES EXCLUSIVOS</span>
+            </div>
+            <div class="col-md-4">
+                <span class="fw-bold" style="letter-spacing: 1px;">ENVÍOS A TODA COLOMBIA</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. SECCIÓN DE CATEGORÍAS -->
 <section class="container py-5 mt-4">
     <div class="text-center mb-5">
         <h2 class="display-5 fw-bold" style="color: #1B2A4A;">Nuestras Categorías</h2>
@@ -109,7 +121,7 @@
     </div>
 </section>
 
-<!-- 4. PRODUCTOS DESTACADOS (Ofertas) -->
+<!-- 5. PRODUCTOS DESTACADOS (Ofertas) -->
 {% if offers %}
 <section class="py-5" style="background-color: #f8f9fa;">
     <div class="container">
@@ -161,7 +173,7 @@
 </section>
 {% endif %}
 
-<!-- 5. MÉTODOS DE PAGO (Confianza) -->
+<!-- 6. MÉTODOS DE PAGO (Confianza) -->
 <section class="container py-5">
     <div class="text-center mb-5">
         <h3 class="fw-bold" style="color: #1B2A4A;">Compra con confianza</h3>
@@ -197,12 +209,9 @@
 
 <!-- ESTILOS ADICIONALES -->
 <style>
-    /* Efecto hover para las tarjetas de producto */
     .product-card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
     .product-card-hover:hover { transform: translateY(-8px); box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important; }
     .product-card-hover:hover .product-bg-img { transform: scale(1.08); }
-    
-    /* Efecto hover para categorías */
     .category-card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
     .category-card-hover:hover { transform: translateY(-8px); box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important; }
     .category-card-hover:hover .category-bg-img { transform: scale(1.08); }
