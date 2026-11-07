@@ -192,3 +192,12 @@ LOGGING = {
         },
     },
 }
+
+# --------------------------------------------------------------------------
+# Pasarelas de Pago (Addi / Sistecrédito)
+# --------------------------------------------------------------------------
+ADDI_API_KEY = os.environ.get("ADDI_API_KEY", "")
+SISTECREDITO_API_KEY = os.environ.get("SISTECREDITO_API_KEY", "")
+
+# URL base del sitio (para callbacks de pago)
+SITE_URL = os.environ.get("SITE_URL", "https://familysday-madrid.onrender.com")
