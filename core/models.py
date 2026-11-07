@@ -6,8 +6,11 @@ class ConfiguracionSitio(models.Model):
     Configuración global del sitio editable desde el admin.
     Solo debe existir un registro (singleton).
     """
+    # --- Logo del Sitio ---
+    logo = CloudinaryField('Logo del Sitio', blank=True, null=True)
+
     # --- Textos del Hero (Banner principal) ---
-    hero_titulo = models.CharField("Título del Hero", max_length=200, default="Muebles que transforman tu hogar")
+    hero_titulo = models.CharField("Título del Hero", max_length=200, default="Somos Importadores - Despachamos a toda Colombia - Modelos Exclusivos")
     hero_subtitulo = models.TextField("Subtítulo del Hero", blank=True, default="Descubre diseños exclusivos, calidad excepcional y la mejor financiación.")
     hero_boton_texto = models.CharField("Texto del botón", max_length=50, default="Ver Catálogo")
     hero_boton_url = models.CharField("URL del botón", max_length=200, default="/catalogo/")
@@ -29,7 +32,7 @@ class ConfiguracionSitio(models.Model):
     confianza_titulo = models.CharField("Título de Confianza", max_length=100, default="Compra con confianza")
     confianza_subtitulo = models.TextField("Subtítulo de Confianza", blank=True, default="Aceptamos múltiples métodos de pago y financiación.")
     
-    # --- Sección de Inspiración (Como Zona Gamer) ---
+    # --- Sección de Inspiración ---
     inspiracion_titulo = models.CharField("Título de Inspiración", max_length=100, default="Inspírate")
     inspiracion_texto = models.TextField("Texto de Inspiración", blank=True, default="Setups reales con nuestras sillas y escritorios. Etiqueta tus fotos en Instagram para aparecer en nuestra comunidad.")
     inspiracion_imagen_1 = CloudinaryField("Imagen Inspiración 1", blank=True, null=True)
