@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block title %}Finalizar compra - {{ site_name }}{% endblock %}
 
@@ -47,14 +46,14 @@
                         
                         <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100 payment-option" style="cursor: pointer;">
                             <input type="radio" name="payment_method" value="ADDI" class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
-                            <img src="{% static 'img/addi_logo.png' %}" alt="Addi" style="height: 24px;" onerror="this.style.display='none'">
-                            <span class="fw-semibold" style="color: #1B2A4A;">Paga en cuotas con Addi</span>
+                            <span class="fw-bold fs-5" style="color: #FF6600;">Addi</span>
+                            <span class="fw-semibold" style="color: #1B2A4A;">- Paga en cuotas</span>
                         </label>
                         
                         <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100 payment-option" style="cursor: pointer;">
                             <input type="radio" name="payment_method" value="SISTECREDITO" class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
-                            <img src="{% static 'img/sistecredito_logo.png' %}" alt="Sistecrédito" style="height: 24px;" onerror="this.style.display='none'">
-                            <span class="fw-semibold" style="color: #1B2A4A;">Financia con Sistecrédito</span>
+                            <span class="fw-bold fs-5" style="color: #004D9F;">Sistecrédito</span>
+                            <span class="fw-semibold" style="color: #1B2A4A;">- Financia tu compra</span>
                         </label>
                     </div>
 
@@ -75,7 +74,6 @@
 <style>
     .payment-option { transition: all 0.2s; border-color: #dee2e6 !important; }
     .payment-option:hover { border-color: #f1c40f !important; background-color: #fffdf5; }
-    .payment-option input:checked + img, .payment-option input:checked ~ span { color: #1B2A4A; }
     .form-control:focus { border-color: #f1c40f; box-shadow: 0 0 0 0.25rem rgba(241, 196, 15, 0.25); }
 </style>
 {% endblock %}
