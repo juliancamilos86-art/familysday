@@ -1,6 +1,6 @@
 {% load static %}
 
-<!-- Botones Flotantes de Redes Sociales -->
+<!-- Botones Flotantes de Redes Sociales y Contacto -->
 <div class="social-floating-buttons">
     <!-- WhatsApp -->
     <a href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20muebles" 
@@ -11,16 +11,14 @@
         <img src="{% static 'img/whatsapp.svg' %}" alt="WhatsApp" onerror="this.style.display='none'; this.parentElement.innerText='W';">
     </a>
 
-    <!-- TikTok -->
-    {% if site_tiktok_url %}
-    <a href="{{ site_tiktok_url }}" 
-       target="_blank" 
-       rel="noopener" 
-       class="social-btn social-btn--tiktok" 
-       aria-label="TikTok">
-        <img src="{% static 'img/tiktok.svg' %}" alt="TikTok" onerror="this.style.display='none'; this.parentElement.innerText='T';">
+    <!-- Llamada Telefónica -->
+    <a href="tel:+573203407607" 
+       class="social-btn social-btn--phone" 
+       aria-label="Llamar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.678.678 0 0 0 .178.643l2.457 2.457a.678.678 0 0 0 .644.178l2.189-.547a1.745 1.745 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.634 18.634 0 0 1-7.01-4.42 18.634 18.634 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877L1.885.511z"/>
+        </svg>
     </a>
-    {% endif %}
 
     <!-- Instagram -->
     <a href="https://www.instagram.com/familysdaymadrid" 
@@ -70,9 +68,14 @@
         object-fit: contain;
     }
 
+    .social-btn svg {
+        width: 30px;
+        height: 30px;
+    }
+
     /* Colores oficiales */
     .social-btn--whatsapp { background-color: #25D366; }
-    .social-btn--tiktok { background-color: #000000; }
+    .social-btn--phone { background-color: #007bff; }
     .social-btn--instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
 
     /* Responsive: en móviles se hacen un poco más pequeños */
@@ -80,5 +83,6 @@
         .social-floating-buttons { bottom: 20px; right: 20px; gap: 10px; }
         .social-btn { width: 50px; height: 50px; }
         .social-btn img { width: 28px; height: 28px; }
+        .social-btn svg { width: 24px; height: 24px; }
     }
 </style>
