@@ -27,7 +27,7 @@
                             {% if banner.subtitle %}<span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">OFERTA</span>{% endif %}
                             <h1 class="display-3 fw-bold text-white mb-4">{{ banner.title|default:config.hero_titulo }}</h1>
                             {% if banner.subtitle %}<p class="lead text-white mb-5" style="max-width:600px;">{{ banner.subtitle }}</p>{% endif %}
-                            <a href="{% if banner.link_url %}{{ banner.link_url }}{% else %}{% url 'catalog:category_list' %}{% endif %}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill fd-btn-gold">{% if banner.link_url %}Ver más{% else %}{{ config.hero_boton_texto|default:"Ver Catálogo" }}{% endif %}</a>
+                            <a href="{% if banner.link_url %}{{ banner.link_url }}{% else %}{% url 'catalog:category_list' %}{% endif %}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill fd-btn-gold">{% if banner.link_url %}Más información{% else %}{{ config.hero_boton_texto|default:"Ver Catálogo" }}{% endif %}</a>
                         </div>
                     </div>
                 </div>
@@ -63,8 +63,23 @@
     </div>
 </section>
 
+<!-- CONFIANZA + MEDIOS DE PAGO -->
+<section class="fd-proof">
+    <div class="container text-center">
+        <p class="fd-proof-text">{{ config.stats_texto|default:"Muebles con diseño, garantía y financiación para familias de toda Colombia" }}</p>
+        <p class="text-uppercase small fw-semibold text-muted mb-3">Medios de pago</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="fd-chip" style="color:#FF6600;">Addi</span>
+            <span class="fd-chip" style="color:#004D9F;">Sistecrédito</span>
+            <span class="fd-chip">Tarjeta crédito / débito</span>
+            <span class="fd-chip">PSE</span>
+            <span class="fd-chip">Pago con asesor</span>
+        </div>
+    </div>
+</section>
+
 <!-- CATEGORIAS -->
-<section class="container py-5 mt-3">
+<section class="container py-5">
     <div class="text-center mb-5">
         <h2 class="display-5 fw-bold fd-title">{{ config.categorias_titulo|default:"Nuestras Categorías" }}</h2>
         <p class="text-muted">{{ config.categorias_subtitulo|default:"Explora cada línea de muebles y encuentra la pieza ideal." }}</p>
@@ -110,27 +125,39 @@
             {% endif %}
         </div>
         <div class="row g-4">
-            {% for product in offers %}
-            {% with img=product.default_color %}
-            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden fd-hover">
-                    <a href="{{ product.get_absolute_url }}" class="fd-card-img d-block" style="height:250px;">
-                        {% if img %}<img src="{{ img.image.url }}" alt="{{ product.name }}" loading="lazy">{% endif %}
-                        <span class="fd-badge">-{{ product.discount_percent }}%</span>
-                    </a>
-                    <div class="card-body d-flex flex-column p-4">
-                        <p class="text-muted small mb-1 text-uppercase">{{ product.category.name }}</p>
-                        <h5 class="card-title fw-bold mb-2 fd-title">{{ product.name }}</h5>
-                        <div class="mt-auto">
-                            <span class="text-muted text-decoration-line-through small">${{ product.price|floatformat:0 }}</span>
-                            <span class="fs-4 fw-bold d-block fd-title">${{ product.current_price|floatformat:0 }}</span>
-                            <a href="{{ product.get_absolute_url }}" class="btn w-100 mt-3 fw-bold rounded-pill fd-btn-gold">Comprar</a>
-                        </div>
-                    </div>
+            {% for product in offers %}{% include "core/includes/home_product_card.html" %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- BANNERS PROMOCIONALES -->
+<section class="container py-5">
+    <div class="row g-4">
+        {% for b in promos %}
+        <div class="col-lg-6">
+            <div class="fd-promo" {% if b.imagen_url %}style="background-image: linear-gradient(rgba(16,38,76,.62), rgba(16,38,76,.62)), url('{{ b.imagen_url }}');"{% endif %}>
+                <div>
+                    <h3 class="fw-bold text-white mb-2">{{ b.titulo }}</h3>
+                    {% if b.texto %}<p class="text-white mb-4" style="max-width:420px;">{{ b.texto }}</p>{% endif %}
+                    <a href="{{ b.boton_url }}" class="btn fw-bold rounded-pill px-4 fd-btn-gold">{{ b.boton_texto }}</a>
                 </div>
             </div>
-            {% endwith %}
-            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- NUEVOS -->
+{% if nuevos %}
+<section class="py-5" style="background:#f8f9fa;">
+    <div class="container">
+        <div class="mb-5">
+            <h2 class="display-5 fw-bold fd-title">{{ config.nuevos_titulo|default:"Recién llegados" }}</h2>
+            <p class="text-muted mb-0">{{ config.nuevos_subtitulo|default:"Las últimas piezas de nuestro catálogo." }}</p>
+        </div>
+        <div class="row g-4">
+            {% for product in nuevos %}{% include "core/includes/home_product_card.html" %}{% endfor %}
         </div>
         <div class="text-center mt-5">
             <a href="{% url 'catalog:category_list' %}" class="btn btn-outline-dark rounded-pill px-5">Ver todo el catálogo</a>
@@ -139,14 +166,16 @@
 </section>
 {% endif %}
 
-<!-- ALTO VOLUMEN -->
-<section class="fd-bulk">
+<!-- TEXTO DESTACADO / COMUNIDAD -->
+{% if config.testimonio_texto or not config %}
+<section class="fd-quote">
     <div class="container text-center">
-        <h2 class="fw-bold text-white mb-3">{{ config.mayorista_titulo|default:"¿Compras al por mayor o para proyectos?" }}</h2>
-        <p class="text-white-50 mx-auto mb-4" style="max-width:640px;">{{ config.mayorista_texto|default:"Hoteles, oficinas y constructoras: te cotizamos por volumen con entrega programada." }}</p>
-        <a href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20cotizar%20una%20compra%20por%20volumen" target="_blank" rel="noopener" class="btn btn-lg px-5 fw-bold rounded-pill fd-btn-gold">{{ config.mayorista_boton|default:"Cotizar por WhatsApp" }}</a>
+        <blockquote class="fs-3 fw-semibold text-white mx-auto mb-3" style="max-width:820px;">“{{ config.testimonio_texto|default:"Cada pieza se elige pensando en tu hogar: diseño actual, buen precio y acompañamiento hasta la entrega." }}”</blockquote>
+        <p class="mb-1 fw-bold" style="color:#f1c40f;">{{ config.testimonio_autor|default:"Family's Day Madrid" }}</p>
+        {% if config.testimonio_dato %}<p class="text-white-50 mb-0">{{ config.testimonio_dato }}</p>{% endif %}
     </div>
 </section>
+{% endif %}
 
 <!-- INSPIRACION -->
 {% if inspiracion %}
@@ -173,17 +202,26 @@
     <img id="zoomedImage" src="" alt="Imagen ampliada">
 </div>
 
-<!-- METODOS DE PAGO -->
-<section class="container py-5">
-    <div class="text-center mb-4">
-        <h3 class="fw-bold fd-title">{{ config.confianza_titulo|default:"Compra con confianza" }}</h3>
-        <p class="text-muted">{{ config.confianza_subtitulo|default:"Aceptamos múltiples métodos de pago y financiación." }}</p>
-    </div>
-    <div class="row justify-content-center g-3 text-center">
-        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0" style="color:#FF6600;">Addi</h5><small class="text-muted">Paga en cuotas</small></div></div>
-        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0" style="color:#004D9F;">Sistecrédito</h5><small class="text-muted">Financia tu compra</small></div></div>
-        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0 fd-title">Wompi</h5><small class="text-muted">Tarjeta / PSE</small></div></div>
-        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0 fd-title">Asesor</h5><small class="text-muted">Confirma por WhatsApp</small></div></div>
+<!-- ALTO VOLUMEN + GUIAS -->
+<section class="fd-bulk">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-white mb-3">{{ config.mayorista_titulo|default:"¿Compras al por mayor o para proyectos?" }}</h2>
+            <p class="text-white-50 mx-auto mb-4" style="max-width:640px;">{{ config.mayorista_texto|default:"Hoteles, oficinas y constructoras: te cotizamos por volumen con entrega programada." }}</p>
+            <a href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20cotizar%20una%20compra%20por%20volumen" target="_blank" rel="noopener" class="btn btn-lg px-5 fw-bold rounded-pill fd-btn-gold">{{ config.mayorista_boton|default:"Cotizar por WhatsApp" }}</a>
+        </div>
+        <h3 class="text-white text-center fw-bold mb-4 mt-5">{{ config.guias_titulo|default:"Ideas para armar tu hogar" }}</h3>
+        <div class="row g-4">
+            {% for g in guias %}
+            <div class="col-md-4">
+                <a href="{{ g.enlace_url }}" class="fd-guia text-decoration-none" {% if g.imagen_url %}style="background-image: linear-gradient(rgba(10,20,40,.6), rgba(10,20,40,.75)), url('{{ g.imagen_url }}');"{% endif %}>
+                    {% if g.etiqueta %}<span class="badge bg-warning text-dark mb-2 align-self-start">{{ g.etiqueta }}</span>{% endif %}
+                    <h5 class="fw-bold text-white mb-2">{{ g.titulo }}</h5>
+                    <span class="fw-semibold" style="color:#f1c40f;">{{ g.enlace_texto }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
     </div>
 </section>
 
@@ -204,7 +242,11 @@
     .fd-btn-gold { background:#f1c40f; color:#1B2A4A; border:none; box-shadow:0 4px 15px rgba(241,196,15,.4); }
     .fd-btn-gold:hover { background:#d4ac0d; color:#1B2A4A; }
     .fd-benefits { background:#1a1a1a; padding:1.5rem 0; }
+    .fd-proof { background:#fff; padding:2.5rem 0 1rem; }
+    .fd-proof-text { font-size:1.25rem; font-weight:600; color:#1B2A4A; margin-bottom:1.5rem; }
+    .fd-chip { background:#fff; border:1px solid #e3e6ea; border-radius:999px; padding:6px 16px; font-weight:700; font-size:.9rem; color:#1B2A4A; box-shadow:0 2px 6px rgba(0,0,0,.05); }
     .fd-bulk { background:#10264c; padding:4rem 0; }
+    .fd-quote { background:linear-gradient(135deg,#10264c,#1B2A4A); padding:4rem 0; }
     .fd-link { color:#10264c; font-weight:600; font-size:.9rem; }
     .fd-hover { transition:transform .3s ease, box-shadow .3s ease; }
     .fd-hover:hover { transform:translateY(-8px); box-shadow:0 1rem 3rem rgba(0,0,0,.15) !important; }
@@ -212,6 +254,9 @@
     .fd-card-img img { width:100%; height:100%; object-fit:cover; transition:transform .4s ease; }
     .fd-hover:hover .fd-card-img img { transform:scale(1.08); }
     .fd-badge { position:absolute; top:12px; left:12px; background:#d62828; color:#fff; font-weight:700; padding:4px 12px; border-radius:999px; font-size:.9rem; }
+    .fd-promo { min-height:300px; border-radius:20px; padding:2.5rem; display:flex; align-items:center; background:linear-gradient(135deg,#10264c,#2c4a7c); background-size:cover; background-position:center; }
+    .fd-guia { min-height:200px; border-radius:18px; padding:1.5rem; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(135deg,#1B2A4A,#2c4a7c); background-size:cover; background-position:center; transition:transform .3s ease; }
+    .fd-guia:hover { transform:translateY(-6px); }
     .fd-countdown { background:#10264c; color:#fff; padding:12px 18px; border-radius:14px; }
     .fd-countdown b { display:block; font-size:1.6rem; line-height:1; text-align:center; }
     .fd-countdown span { display:block; font-size:.65rem; text-transform:uppercase; text-align:center; opacity:.8; }
@@ -227,7 +272,6 @@
 
 <script>
 (function () {
-    // Zoom de imagenes de inspiracion
     var modal = document.getElementById('zoomModal');
     var big = document.getElementById('zoomedImage');
     function close() { modal.style.display = 'none'; }
@@ -239,12 +283,12 @@
     modal.addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-    // Cuenta regresiva de la promocion
     var cd = document.querySelector('.fd-countdown');
     if (cd) {
         var end = new Date(cd.dataset.end).getTime();
         var q = function (u) { return cd.querySelector('[data-u="' + u + '"]'); };
         var pad = function (n) { return String(n).padStart(2, '0'); };
+        var timer;
         function tick() {
             var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
             q('d').textContent = pad(Math.floor(s / 86400));
@@ -253,7 +297,7 @@
             q('s').textContent = pad(s % 60);
             if (s === 0) { clearInterval(timer); }
         }
-        var timer = setInterval(tick, 1000);
+        timer = setInterval(tick, 1000);
         tick();
     }
 })();

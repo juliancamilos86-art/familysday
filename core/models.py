@@ -61,9 +61,92 @@ class ConfiguracionSitio(models.Model):
         default="Escríbenos y un asesor te ayuda a elegir, con financiación y envío a toda Colombia.",
     )
 
+    # --- Frase de confianza (bajo el hero) ---
+    stats_texto = models.CharField(
+        "Frase de confianza", max_length=160,
+        default="Muebles con diseño, garantía y financiación para familias de toda Colombia",
+    )
+
+    # --- Seccion de productos nuevos ---
+    nuevos_titulo = models.CharField("Titulo de nuevos productos", max_length=100, default="Recién llegados")
+    nuevos_subtitulo = models.TextField("Subtitulo de nuevos productos", blank=True, default="Las últimas piezas de nuestro catálogo.")
+
+    # --- Testimonio / comunidad ---
+    testimonio_texto = models.TextField(
+        "Texto destacado", blank=True,
+        default="Cada pieza se elige pensando en tu hogar: diseño actual, buen precio y acompañamiento hasta la entrega.",
+    )
+    testimonio_autor = models.CharField("Firma del texto destacado", max_length=80, blank=True, default="Family's Day Madrid")
+    testimonio_dato = models.CharField(
+        "Dato opcional (ej: cantidad de clientes)", max_length=80, blank=True, default="",
+    )
+
+    # --- Guias ---
+    guias_titulo = models.CharField("Titulo de las guias", max_length=100, default="Ideas para armar tu hogar")
+
+    # --- Datos de la empresa (pie de pagina; se muestran solo si los llenas) ---
+    empresa_razon_social = models.CharField("Razon social", max_length=150, blank=True)
+    empresa_nit = models.CharField("NIT", max_length=30, blank=True)
+    empresa_email = models.EmailField("Correo de contacto", blank=True)
+
     class Meta:
         verbose_name = "Configuración del Sitio"
         verbose_name_plural = "Configuración del Sitio"
 
     def __str__(self):
         return "Configuración General"
+
+
+class BannerPromo(models.Model):
+    """Bloque promocional grande del inicio (se muestran los 2 primeros activos)."""
+
+    titulo = models.CharField("Titulo", max_length=120)
+    texto = models.CharField("Texto", max_length=220, blank=True)
+    imagen = CloudinaryField("Imagen", folder="familysday/promos", blank=True, null=True)
+    boton_texto = models.CharField("Texto del boton", max_length=40, default="Ver colección")
+    boton_url = models.CharField("Enlace del boton", max_length=200, default="/catalogo/")
+    orden = models.PositiveIntegerField("Orden", default=0)
+    activo = models.BooleanField("Activo", default=True)
+
+    class Meta:
+        verbose_name = "Banner promocional"
+        verbose_name_plural = "Banners promocionales"
+        ordering = ["orden", "id"]
+
+    def __str__(self):
+        return self.titulo
+
+
+class TarjetaGuia(models.Model):
+    """Tarjeta de 'ideas para armar tu hogar' (se muestran las 3 primeras activas)."""
+
+    etiqueta = models.CharField("Etiqueta corta", max_length=40, blank=True)
+    titulo = models.CharField("Titulo", max_length=100)
+    enlace_texto = models.CharField("Texto del enlace", max_length=40, default="Ver más →")
+    enlace_url = models.CharField("Enlace", max_length=200, default="/catalogo/")
+    imagen = CloudinaryField("Imagen", folder="familysday/guias", blank=True, null=True)
+    orden = models.PositiveIntegerField("Orden", default=0)
+    activo = models.BooleanField("Activa", default=True)
+
+    class Meta:
+        verbose_name = "Tarjeta de guia"
+        verbose_name_plural = "Tarjetas de guia"
+        ordering = ["orden", "id"]
+
+    def __str__(self):
+        return self.titulo
+
+
+class Suscriptor(models.Model):
+    """Correos recogidos por el formulario de newsletter del pie."""
+
+    email = models.EmailField("Correo", unique=True)
+    creado = models.DateTimeField("Fecha", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Suscriptor"
+        verbose_name_plural = "Suscriptores"
+        ordering = ["-creado"]
+
+    def __str__(self):
+        return self.email
