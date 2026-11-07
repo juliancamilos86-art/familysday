@@ -36,11 +36,8 @@ def product_detail(request, slug):
         Product.objects.prefetch_related("colors__gallery", "reviews__user"), slug=slug, is_active=True
     )
 
-    user_has_reviewed = (
-        request.user.is_authenticated
-        and product.reviews.filter(user=request.user).exists()
-    )
-    review_form = ReviewForm() if request.user.is_authenticated and not user_has_reviewed else None
+    user_has_reviewed = False # Siempre permitir nueva reseña
+    review_form = ReviewForm() if request.user.is_authenticated else None
 
     # NUEVO: Traer productos relacionados (misma categoría, excluyendo el actual)
     related_products = Product.objects.filter(
@@ -66,9 +63,7 @@ def add_review(request, slug):
     """Guarda la resena de un cliente logueado. Un cliente solo puede resenar una vez por producto."""
     product = get_object_or_404(Product, slug=slug, is_active=True)
 
-    if product.reviews.filter(user=request.user).exists():
-        messages.info(request, "Ya dejaste una reseña en este producto.")
-        return redirect("catalog:product_detail", slug=slug)
+    
 
     form = ReviewForm(request.POST, request.FILES)
     if form.is_valid():

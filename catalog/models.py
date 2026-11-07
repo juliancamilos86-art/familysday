@@ -160,7 +160,7 @@ class Review(models.Model):
         verbose_name = "Reseña"
         verbose_name_plural = "Reseñas"
         ordering = ["-created_at"]
-        unique_together = ("product", "user")
+        
 
     def __str__(self):
         return f"Reseña de {self.user.username} en {self.product.name}"
