@@ -106,30 +106,47 @@
 </section>
 {% endif %}
 
-<!-- 6. SECCIÓN DE INSPIRACIÓN (Editable) -->
+<!-- 6. SECCIÓN DE INSPIRACIÓN CON ZOOM -->
+{% if config.inspiracion_imagen_1 or config.inspiracion_imagen_2 or config.inspiracion_imagen_3 %}
 <section class="container py-5">
     <div class="text-center mb-5">
         <h2 class="display-5 fw-bold" style="color: #1B2A4A;">{{ config.inspiracion_titulo|default:"Inspírate" }}</h2>
-        <p class="text-muted">{{ config.inspiracion_texto|default:"Setups reales con nuestras sillas y escritorios." }}</p>
+        <p class="text-muted">{{ config.inspiracion_texto|default:"Setups reales con nuestros muebles." }}</p>
     </div>
-    <div class="row g-4">
+    <div class="row g-4 justify-content-center">
         {% if config.inspiracion_imagen_1 %}
         <div class="col-md-4">
-            <img src="{{ config.inspiracion_imagen_1.url }}" class="img-fluid rounded-4 shadow-sm w-100" style="height: 300px; object-fit: cover;" alt="Inspiración 1">
+            <div class="inspiration-wrapper" onclick="openZoom('{{ config.inspiracion_imagen_1.url }}')">
+                <img src="{{ config.inspiracion_imagen_1.url }}" class="img-fluid w-100" alt="Inspiración 1">
+                <div class="zoom-overlay"><i class="bi bi-zoom-in fs-2"></i></div>
+            </div>
         </div>
         {% endif %}
         {% if config.inspiracion_imagen_2 %}
         <div class="col-md-4">
-            <img src="{{ config.inspiracion_imagen_2.url }}" class="img-fluid rounded-4 shadow-sm w-100" style="height: 300px; object-fit: cover;" alt="Inspiración 2">
+            <div class="inspiration-wrapper" onclick="openZoom('{{ config.inspiracion_imagen_2.url }}')">
+                <img src="{{ config.inspiracion_imagen_2.url }}" class="img-fluid w-100" alt="Inspiración 2">
+                <div class="zoom-overlay"><i class="bi bi-zoom-in fs-2"></i></div>
+            </div>
         </div>
         {% endif %}
         {% if config.inspiracion_imagen_3 %}
         <div class="col-md-4">
-            <img src="{{ config.inspiracion_imagen_3.url }}" class="img-fluid rounded-4 shadow-sm w-100" style="height: 300px; object-fit: cover;" alt="Inspiración 3">
+            <div class="inspiration-wrapper" onclick="openZoom('{{ config.inspiracion_imagen_3.url }}')">
+                <img src="{{ config.inspiracion_imagen_3.url }}" class="img-fluid w-100" alt="Inspiración 3">
+                <div class="zoom-overlay"><i class="bi bi-zoom-in fs-2"></i></div>
+            </div>
         </div>
         {% endif %}
     </div>
 </section>
+{% endif %}
+
+<!-- MODAL DE ZOOM (LIGHTBOX) -->
+<div id="zoomModal" class="zoom-modal" onclick="closeZoom()">
+    <span class="zoom-close">&times;</span>
+    <img id="zoomedImage" src="" alt="Zoom">
+</div>
 
 <!-- 7. MÉTODOS DE PAGO -->
 <section class="container py-5">
@@ -146,11 +163,96 @@
 </section>
 
 <style>
+    /* Hover Productos y Categorías */
     .product-card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
     .product-card-hover:hover { transform: translateY(-8px); box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important; }
     .product-card-hover:hover .product-bg-img { transform: scale(1.08); }
     .category-card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
     .category-card-hover:hover { transform: translateY(-8px); box-shadow: 0 1rem 3rem rgba(0,0,0,.15) !important; }
     .category-card-hover:hover .category-bg-img { transform: scale(1.08); }
+
+    /* Estilos para Inspírate y Zoom */
+    .inspiration-wrapper {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: zoom-in;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        height: 350px;
+    }
+    .inspiration-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .inspiration-wrapper:hover img {
+        transform: scale(1.08);
+    }
+    .zoom-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(16, 38, 76, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .inspiration-wrapper:hover .zoom-overlay {
+        opacity: 1;
+    }
+    
+    /* Modal Lightbox */
+    .zoom-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.9);
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-out;
+    }
+    .zoom-modal img {
+        max-width: 90%;
+        max-height: 90%;
+        border-radius: 8px;
+        box-shadow: 0 0 30px rgba(255,255,255,0.2);
+        animation: zoomIn 0.3s ease;
+    }
+    .zoom-close {
+        position: absolute;
+        top: 20px; right: 40px;
+        color: #fff;
+        font-size: 50px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 10001;
+    }
+    @keyframes zoomIn {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
 </style>
+
+<script>
+    function openZoom(imageUrl) {
+        document.getElementById('zoomedImage').src = imageUrl;
+        document.getElementById('zoomModal').style.display = 'flex';
+    }
+    function closeZoom() {
+        document.getElementById('zoomModal').style.display = 'none';
+    }
+    // Cerrar con tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeZoom();
+        }
+    });
+</script>
+
 {% endblock %}
