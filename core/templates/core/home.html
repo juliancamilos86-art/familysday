@@ -10,19 +10,74 @@
     {{ config.hero_titulo|default:"Somos Importadores Directos - Despachamos a toda Colombia" }}
 </div>
 
-<!-- 2. HERO SECTION -->
-<section class="hero-section position-relative d-flex align-items-center" style="min-height: 70vh; background: linear-gradient(rgba(16, 38, 76, 0.75), rgba(16, 38, 76, 0.75)), url('{% if banners %}{{ banners.0.image.url }}{% else %}https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80{% endif %}') center/cover no-repeat;">
+<!-- 2. HERO SECTION (Carrusel de Banners) -->
+{% if banners %}
+<section class="hero-slider position-relative" style="min-height: 70vh;">
+    <div id="bannerCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+        <!-- Indicadores -->
+        <div class="carousel-indicators">
+            {% for banner in banners %}
+            <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-current="true" aria-label="Slide {{ forloop.counter }}"></button>
+            {% endfor %}
+        </div>
+        
+        <!-- Slides -->
+        <div class="carousel-inner">
+            {% for banner in banners %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <div class="d-flex align-items-center" style="min-height: 70vh; background: linear-gradient(rgba(16, 38, 76, 0.75), rgba(16, 38, 76, 0.75)), url('{{ banner.image.url }}') center/cover no-repeat;">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                {% if banner.subtitle %}
+                                <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold" style="font-size: 0.9rem;">OFERTA</span>
+                                {% endif %}
+                                <h1 class="display-3 fw-bold text-white mb-4" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.5);">{{ banner.title|default:config.hero_titulo }}</h1>
+                                {% if banner.subtitle %}
+                                <p class="lead text-white mb-5" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.5); max-width: 600px;">{{ banner.subtitle }}</p>
+                                {% endif %}
+                                
+                                {% if banner.link_url %}
+                                <a href="{{ banner.link_url }}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill" style="background-color: #f1c40f; color: #1B2A4A; border: none; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);">Ver más</a>
+                                {% else %}
+                                <a href="{% url 'catalog:category_list' %}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill" style="background-color: #f1c40f; color: #1B2A4A; border: none; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);">{{ config.hero_boton_texto|default:"Ver Catálogo" }}</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Controles -->
+        {% if banners|length > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Anterior</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Siguiente</span>
+        </button>
+        {% endif %}
+    </div>
+</section>
+{% else %}
+<!-- Hero por defecto si no hay banners -->
+<section class="hero-section position-relative d-flex align-items-center" style="min-height: 70vh; background: linear-gradient(rgba(16, 38, 76, 0.75), rgba(16, 38, 76, 0.75)), url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;">
     <div class="container position-relative z-1">
         <div class="row">
             <div class="col-lg-8">
-                <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">MÁS VENDIDO</span>
+                <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold" style="font-size: 0.9rem;">MÁS VENDIDO</span>
                 <h1 class="display-3 fw-bold text-white mb-4" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.5);">{{ config.hero_titulo|default:"Muebles que transforman tu hogar" }}</h1>
                 <p class="lead text-white mb-5" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.5); max-width: 600px;">{{ config.hero_subtitulo|default:"Descubre diseños exclusivos..." }}</p>
-                <a href="{{ config.hero_boton_url|default:'/catalogo/' }}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill" style="background-color: #f1c40f; color: #1B2A4A;">{{ config.hero_boton_texto|default:"Ver Catálogo" }}</a>
+                <a href="{{ config.hero_boton_url|default:'/catalogo/' }}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill" style="background-color: #f1c40f; color: #1B2A4A; border: none; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);">{{ config.hero_boton_texto|default:"Ver Catálogo" }}</a>
             </div>
         </div>
     </div>
 </section>
+{% endif %}
 
 <!-- 3. FRANJA DE BENEFICIOS -->
 <section style="background-color: #1a1a1a; padding: 1.5rem 0;">
