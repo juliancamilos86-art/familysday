@@ -210,22 +210,7 @@
             <p class="text-white-50 mx-auto mb-4" style="max-width:640px;">{{ config.mayorista_texto|default:"Hoteles, oficinas y constructoras: te cotizamos por volumen con entrega programada." }}</p>
             <a href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20cotizar%20una%20compra%20por%20volumen" target="_blank" rel="noopener" class="btn btn-lg px-5 fw-bold rounded-pill fd-btn-gold">{{ config.mayorista_boton|default:"Cotizar por WhatsApp" }}</a>
         </div>
-        <h3 class="text-white text-center fw-bold mb-4 mt-5">{{ config.guias_titulo|default:"Ideas para armar tu hogar" }}</h3>
-        <div class="row g-4">
-            {% for g in guias %}
-            <div class="col-md-4">
-                <a href="{{ g.enlace_url }}" class="fd-guia text-decoration-none" {% if g.imagen_url %}style="background-image: linear-gradient(rgba(10,20,40,.6), rgba(10,20,40,.75)), url('{{ g.imagen_url }}');"{% endif %}>
-                    {% if g.etiqueta %}<span class="badge bg-warning text-dark mb-2 align-self-start">{{ g.etiqueta }}</span>{% endif %}
-                    <h5 class="fw-bold text-white mb-2">{{ g.titulo }}</h5>
-                    <span class="fw-semibold" style="color:#f1c40f;">{{ g.enlace_texto }}</span>
-                </a>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<!-- LLAMADO FINAL -->
+        <!-- LLAMADO FINAL -->
 <section class="py-5 text-center" style="background:#f1c40f;">
     <div class="container">
         <h2 class="fw-bold fd-title mb-2">{{ config.cta_titulo|default:"Renueva tu hogar hoy" }}</h2>
