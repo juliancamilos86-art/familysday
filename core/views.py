@@ -68,17 +68,9 @@ def _guias():
 
 
 def _destacados(productos):
-    """
-    Fichas de la fila que sube sobre el banner: primero las marcadas como
-    destacadas, luego las que tienen descuento y luego las mas nuevas. Con 4 o mas
-    se muestran filas completas de 4 (maximo 8).
-    """
-    con_foto = [p for p in productos if p.default_color]
-    orden = sorted(con_foto, key=lambda p: (not p.destacado, not p.has_discount, -p.created_at.timestamp()))
-    n = len(orden)
-    if n >= 4:
-        orden = orden[: min(8, n - n % 4)]
-    return orden, min(4, len(orden))
+    """Muebles marcados como "Destacado" en el panel, para "Favoritos de la casa" (maximo 8)."""
+    marcados = [p for p in productos if p.destacado and p.default_color]
+    return sorted(marcados, key=lambda p: -p.created_at.timestamp())[:8]
 
 
 def _promociones():
@@ -117,7 +109,7 @@ def home(request):
         Product.objects.filter(is_active=True).select_related("category").prefetch_related("colors")
     )
     offers = [p for p in productos if p.has_discount and p.default_color][:8]
-    destacados, destacados_cols = _destacados(productos)
+    destacados = _destacados(productos)
 
     catalogo = [p for p in sorted(productos, key=lambda p: p.created_at, reverse=True) if p.default_color][:12]
     cats_catalogo = []
@@ -143,7 +135,6 @@ def home(request):
             "categories": [c for c in _categorias_con_resumen() if c.n or c.portada],
             "offers": offers,
             "destacados": destacados,
-            "destacados_cols": destacados_cols,
             "catalogo": catalogo,
             "cats_catalogo": cats_catalogo,
             "countdown_promo": countdown_promo,

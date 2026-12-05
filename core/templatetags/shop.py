@@ -14,11 +14,13 @@ register = template.Library()
 
 @register.filter
 def cop(value):
-    """Precio en pesos colombianos: 849900 -> $849.900"""
+    """Precio en pesos colombianos: 849900 -> $849.900. Un precio en 0 se muestra como "Precio a consultar"."""
     try:
         n = int(Decimal(str(value)).quantize(Decimal("1")))
     except (InvalidOperation, ValueError, TypeError):
         return ""
+    if n <= 0:
+        return "Precio a consultar"
     return "$" + f"{n:,}".replace(",", ".")
 
 

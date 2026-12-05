@@ -17,7 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from catalog.models import (
-    Ambiente, AmbienteItem, Category, Product, ProductColor, ProductMedida, Promotion, attach_promotions,
+    Ambiente, AmbienteItem, Category, Product, ProductColor, ProductMedida, Promotion, Vitrina, attach_promotions,
 )
 from core.models import ConfiguracionSitio, PaginaInformativa
 from orders.models import Order, OrderItem
@@ -267,3 +267,70 @@ class PaginasLegalesTests(TestCase):
     def test_paginas_publicas_basicas(self):
         for url in ("/mapa-del-sitio/", "/ubicacion/", "/cuenta/entrar/", "/cuenta/registro/", "/catalogo/buscar/", "/carrito/"):
             self.assertEqual(self.client.get(url, **HOST).status_code, 200, url)
+
+
+class ModeloPortadaTests(TestCase):
+    """La seccion bajo el banner es el modelo (cama vestida), no una fila de productos."""
+
+    def armar(self, con_b=True):
+        cama = hacer_mueble("Cama Venecia", precio="2000000", medidas=())
+        edredon = hacer_mueble("Edredon Bruma", precio="300000", medidas=())
+        a = Ambiente.objects.create(title="Cama sola", image="familysday/a", is_active=True)
+        AmbienteItem.objects.create(ambiente=a, product=cama, label="Cama", pos_x=50, pos_y=60)
+        b = None
+        if con_b:
+            b = Ambiente.objects.create(title="Cama vestida", image="familysday/b", is_active=True)
+            AmbienteItem.objects.create(ambiente=b, product=cama, label="Cama", pos_x=50, pos_y=60)
+            AmbienteItem.objects.create(ambiente=b, product=edredon, label="Edredón", pos_x=40, pos_y=50)
+        return Vitrina.objects.create(ambiente_a=a, ambiente_b=b)
+
+    def test_modelo_con_cama_sola_y_vestida(self):
+        self.armar()
+        r = self.client.get("/", **HOST)
+        self.assertContains(r, 'class="modelo"')
+        self.assertContains(r, "data-doble")
+        self.assertContains(r, "La cama sola")
+        self.assertContains(r, "Con sus accesorios")
+        self.assertContains(r, "$2.300.000")  # total de la cama vestida
+        self.assertNotContains(r, "feature-tile")
+
+    def test_modelo_solo_con_foto_a(self):
+        self.armar(con_b=False)
+        r = self.client.get("/", **HOST)
+        self.assertContains(r, 'class="modelo"')
+        self.assertNotContains(r, "data-doble")
+        self.assertNotContains(r, "modelo__switch")
+
+    def test_sin_modelo_no_hay_productos_bajo_el_banner(self):
+        p = hacer_mueble(medidas=())
+        p.destacado = True
+        p.save()
+        r = self.client.get("/", **HOST)
+        self.assertNotContains(r, 'class="modelo"')
+        self.assertNotContains(r, "feature-tile")
+        self.assertContains(r, "Favoritos de la casa")
+
+
+class PrecioAConsultarTests(TestCase):
+    def test_precio_cero_se_muestra_como_a_consultar(self):
+        p = hacer_mueble(precio="0", medidas=())
+        r = self.client.get(p.get_absolute_url(), **HOST)
+        self.assertContains(r, "Precio a consultar")
+        self.assertContains(r, "Cotizar por WhatsApp")
+        self.assertNotContains(r, "$0<")
+        self.assertNotContains(r, "12 cuotas")
+
+    def test_precio_cero_no_entra_al_carrito(self):
+        p = hacer_mueble(precio="0", medidas=())
+        self.client.post(reverse("orders:add_to_cart", args=[p.id]), {"color_id": p.default_color.id}, **HOST)
+        self.assertNotContains(self.client.get(reverse("orders:cart_detail"), **HOST), "Resumen de compra")
+
+
+class MarcaTests(TestCase):
+    def test_icono_de_la_pestana_es_de_familys_day(self):
+        from pathlib import Path as P
+        from django.conf import settings
+        svg = (P(settings.BASE_DIR) / "static" / "img" / "favicon.svg").read_text(encoding="utf-8")
+        self.assertNotIn("777", svg)
+        self.assertIn("Family", svg)
+        self.assertContains(self.client.get("/", **HOST), "apple-touch-icon")

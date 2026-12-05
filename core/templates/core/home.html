@@ -58,27 +58,6 @@
 
 {% vitrina_inicio %}
 
-{% if destacados %}
-<!-- Fila de muebles destacados que sube sobre el banner -->
-<div class="stack-panel feature-panel">
-    <h2 class="visually-hidden">Muebles destacados</h2>
-    <div class="feature-tiles cols-{{ destacados_cols }}">
-        {% for product in destacados %}
-        <a class="feature-tile" href="{{ product.get_absolute_url }}">
-            <span class="feature-tile__media">
-                {% with img=product.default_color %}<img src="{{ img.image|cdn:'w_700' }}" alt="{{ product.name }}" loading="{% if forloop.counter > 4 %}lazy{% else %}eager{% endif %}">{% endwith %}
-                {% if product.has_discount %}<span class="feature-tile__badge">Oferta -{{ product.discount_percent }}%</span>{% endif %}
-            </span>
-            <span class="feature-tile__caption">
-                <span class="feature-tile__name">{{ product.name }}</span>
-                <span class="feature-tile__price">{% if product.has_discount %}<s>{{ product.price|cop }}</s>{% endif %}{{ product.current_price|cop }}</span>
-            </span>
-        </a>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
-
 <!-- Beneficios y medios de pago -->
 <div class="stack-panel">
 <section class="benefits" aria-label="Beneficios">
@@ -195,6 +174,25 @@
             </a>
             {% endfor %}
         </div>
+    </div>
+</section>
+{% endif %}
+
+{% if destacados %}
+<!-- FAVORITOS DE LA CASA (productos marcados como "Destacado" en el panel) -->
+<section class="section stack-panel" id="favoritos">
+    <div class="container">
+        <div class="sec-head">
+            <div>
+                <span class="eyebrow">Lo más pedido</span>
+                <h2>Favoritos de la casa</h2>
+                <p>Los muebles que más eligen nuestras familias.</p>
+            </div>
+            <a class="sec-link" href="{% url 'catalog:product_search' %}">Ver todos &rarr;</a>
+        </div>
+    </div>
+    <div class="tile-grid" style="--cols: 4;">
+        {% for product in destacados %}{% include "core/includes/home_product_card.html" %}{% endfor %}
     </div>
 </section>
 {% endif %}

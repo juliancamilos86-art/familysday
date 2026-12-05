@@ -307,7 +307,7 @@
             g.fillRect(lunaX - lunaR * 9, lunaY - lunaR * 9, lunaR * 18, lunaR * 18);
         }
         // estrellas fijas
-        var r = azar(777), n = Math.round(Math.min(900, (W * H) / (movil ? 1500 : 2300)));
+        var r = azar(2026), n = Math.round(Math.min(900, (W * H) / (movil ? 1500 : 2300)));
         for (var i = 0; i < n; i++) {
             var x = r() * W, y = r() * H;
             var enArte = y > ay;

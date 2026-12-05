@@ -89,7 +89,7 @@ class Cart:
         lines = []
         for key, item in self.cart.items():
             product = products.get(item.get("product_id"))
-            if product is None:  # borrado o desactivado: se ignora
+            if product is None or product.precio_a_consultar:  # borrado, desactivado o sin precio: se ignora
                 continue
             medida = medidas.get(item.get("medida_id")) if item.get("medida_id") else None
             color = colors.get(item.get("color_id")) if item.get("color_id") else None

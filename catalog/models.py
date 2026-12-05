@@ -65,7 +65,7 @@ class Product(models.Model):
     is_active = models.BooleanField("Activo", default=True)
     destacado = models.BooleanField(
         "Destacado en la portada", default=False,
-        help_text="Aparece en la fila de muebles que sube sobre el banner de la portada.",
+        help_text="Aparece en la sección \"Favoritos de la casa\" de la portada.",
     )
 
     # Ficha tecnica: cada dato aparece en la pagina del mueble solo si lo llenas.
@@ -146,6 +146,11 @@ class Product(models.Model):
     def list_price(self, medida=None):
         """Precio sin descuento, con la medida elegida (para mostrar el valor tachado)."""
         return self.price + (medida.recargo if medida else Decimal("0"))
+
+    @property
+    def precio_a_consultar(self):
+        """Sin precio cargado (0): se cotiza con un asesor y no se puede agregar al carrito."""
+        return not self.price or self.price <= 0
 
     @property
     def cuota_desde(self):
@@ -438,39 +443,44 @@ class AmbienteItem(models.Model):
 
 class Vitrina(models.Model):
     """
-    Vitrina de la portada: el mismo espacio con dos estilos. Al pasar el mouse se
-    revela el otro estilo en un circulo; con un clic se queda. Las dos fotos salen
-    de los ambientes elegidos (mismo espacio, mismo encuadre).
+    Modelo de la portada: un mueble mostrado como en un maniqui. La foto A es el mueble
+    solo (ej: la cama con su colchon) y la foto B, opcional, es el mismo mueble con el
+    mismo encuadre "vestido" con sus accesorios (edredon, almohadas, cojines, mesas de
+    noche, lampara). Al pasar el mouse se revela la foto B; con un clic se queda.
+    Cada foto sale de un ambiente, donde se numeran las piezas.
     """
 
     ambiente_a = models.ForeignKey(
-        Ambiente, on_delete=models.CASCADE, related_name="vitrinas_a", verbose_name="Ambiente principal (A)",
-        help_text="El que se ve primero.",
+        Ambiente, on_delete=models.CASCADE, related_name="vitrinas_a", verbose_name="Foto A: el mueble solo",
+        help_text="Ambiente con la foto del mueble principal sin accesorios (ej: la cama con su colchón), "
+        "con su número puesto sobre el mueble.",
     )
     ambiente_b = models.ForeignKey(
-        Ambiente, on_delete=models.CASCADE, related_name="vitrinas_b", verbose_name="Ambiente que se revela (B)",
-        help_text="El mismo espacio, con el mismo encuadre, decorado con otro estilo.",
+        Ambiente, on_delete=models.SET_NULL, related_name="vitrinas_b", null=True, blank=True,
+        verbose_name="Foto B: el mueble vestido (opcional)",
+        help_text="El mismo mueble con el mismo encuadre, vestido con sus accesorios. Numera cada accesorio "
+        "en ese ambiente. Si lo dejas vacío, el modelo se muestra solo con la foto A.",
     )
     titulo_a = models.CharField(
-        "Título con el estilo A", max_length=60, default="Sala cálida para compartir",
+        "Título con la foto A", max_length=60, default="Cama lista para vestir",
         help_text="La primera palabra sale resaltada.",
     )
-    titulo_b = models.CharField("Título con el estilo B", max_length=60, default="Sala moderna para recibir")
-    etiqueta_a = models.CharField("Etiqueta A", max_length=40, blank=True, default="Estilo clásico")
-    etiqueta_b = models.CharField("Etiqueta B", max_length=40, blank=True, default="Estilo contemporáneo")
+    titulo_b = models.CharField("Título con la foto B", max_length=60, default="Cama vestida para soñar")
+    etiqueta_a = models.CharField("Nombre del botón A", max_length=40, blank=True, default="La cama sola")
+    etiqueta_b = models.CharField("Nombre del botón B", max_length=40, blank=True, default="Con sus accesorios")
     descripcion_a = models.CharField("Descripción A", max_length=180, blank=True)
     descripcion_b = models.CharField("Descripción B", max_length=180, blank=True)
-    is_active = models.BooleanField("Activa", default=True)
-    order = models.PositiveIntegerField("Orden", default=0, help_text="Si hay varias activas, se muestra la de menor orden.")
+    is_active = models.BooleanField("Activo", default=True)
+    order = models.PositiveIntegerField("Orden", default=0, help_text="Si hay varios activos, se muestra el de menor orden.")
 
     class Meta:
-        verbose_name = "Vitrina de la portada (un espacio, dos estilos)"
-        verbose_name_plural = "Vitrinas de la portada (un espacio, dos estilos)"
+        verbose_name = "Modelo de la portada (cama vestida)"
+        verbose_name_plural = "Modelos de la portada (cama vestida)"
         ordering = ["order", "-id"]
 
     def __str__(self):
-        return f"{self.titulo_a} / {self.titulo_b}"
+        return f"{self.titulo_a} / {self.titulo_b}" if self.ambiente_b_id else self.titulo_a
 
     def clean(self):
         if self.ambiente_a_id and self.ambiente_a_id == self.ambiente_b_id:
-            raise ValidationError("Elige dos ambientes distintos (A y B).")
+            raise ValidationError("Elige dos ambientes distintos para la foto A y la foto B.")

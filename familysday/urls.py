@@ -20,7 +20,7 @@ admin.site.index_title = "Gestiona tu almacén de muebles"
 
 
 def favicon(request):
-    return redirect(staticfiles_storage.url("img/favicon.svg"), permanent=True)
+    return redirect(staticfiles_storage.url("img/favicon-32.png"))
 
 
 urlpatterns = [

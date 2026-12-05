@@ -834,7 +834,7 @@ img { max-width: 100%; }
 }
 
 
-/* DIFFERENT777 - PAGOS CENTRADOS V3 */
+/* FAMILYS DAY - PAGOS CENTRADOS V3 */
 
 .proof.proof--bar {
     padding: 38px 0 !important;
@@ -906,7 +906,7 @@ img { max-width: 100%; }
     flex-wrap: nowrap !important;
     width: max-content !important;
     gap: 0 !important;
-    animation: different777-payment-scroll 14s linear infinite !important;
+    animation: fd-pagos-scroll 14s linear infinite !important;
     will-change: transform;
 }
 
@@ -936,7 +936,7 @@ img { max-width: 100%; }
     animation-play-state: paused !important;
 }
 
-@keyframes different777-payment-scroll {
+@keyframes fd-pagos-scroll {
     from {
         transform: translateX(0);
     }
@@ -969,7 +969,7 @@ img { max-width: 100%; }
     }
 }
 
-/* DIFFERENT777 - AJUSTE FINAL PAGOS CENTRADOS */
+/* FAMILYS DAY - AJUSTE FINAL PAGOS CENTRADOS */
 
 .proof.proof--bar {
     padding: 38px 0 !important;
@@ -1030,7 +1030,7 @@ img { max-width: 100%; }
     flex-wrap: nowrap !important;
     width: max-content !important;
     gap: 0 !important;
-    animation: different777-payment-scroll 22s linear infinite !important;
+    animation: fd-pagos-scroll 22s linear infinite !important;
     will-change: transform;
 }
 
@@ -1065,7 +1065,7 @@ img { max-width: 100%; }
     animation-play-state: paused !important;
 }
 
-@keyframes different777-payment-scroll {
+@keyframes fd-pagos-scroll {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
 }
@@ -1139,7 +1139,7 @@ img { max-width: 100%; }
 }
 
 
-/* DIFFERENT777 - DISENO PREMIUM DE CATEGORIAS */
+/* FAMILYS DAY - DISENO PREMIUM DE CATEGORIAS */
 
 .category-page {
     padding: 0 0 70px;
@@ -1427,7 +1427,7 @@ img { max-width: 100%; }
 
 
 
-/* DIFFERENT777 - PROMOCIONES PREMIUM */
+/* FAMILYS DAY - PROMOCIONES PREMIUM */
 
 .promo-grid {
     gap: 1px;

@@ -239,9 +239,9 @@ class VitrinaAdmin(admin.ModelAdmin):
     list_editable = ("is_active", "order")
     autocomplete_fields = ("ambiente_a", "ambiente_b")
     fieldsets = (
-        ("Ambientes (el mismo espacio con dos estilos)", {"fields": ("ambiente_a", "ambiente_b", "vista_previa")}),
-        ("Textos del estilo A", {"fields": ("titulo_a", "etiqueta_a", "descripcion_a")}),
-        ("Textos del estilo B", {"fields": ("titulo_b", "etiqueta_b", "descripcion_b")}),
+        ("Fotos del modelo (A: el mueble solo, B: vestido con sus accesorios)", {"fields": ("ambiente_a", "ambiente_b", "vista_previa")}),
+        ("Textos de la foto A", {"fields": ("titulo_a", "etiqueta_a", "descripcion_a")}),
+        ("Textos de la foto B", {"fields": ("titulo_b", "etiqueta_b", "descripcion_b")}),
         ("Publicación", {"fields": ("is_active", "order")}),
     )
     readonly_fields = ("vista_previa",)
@@ -249,7 +249,7 @@ class VitrinaAdmin(admin.ModelAdmin):
     @admin.display(description="Vista previa")
     def vista_previa(self, obj):
         if not obj or not obj.pk:
-            return "Guarda para ver las dos fotos lado a lado."
+            return "Guarda para ver las fotos lado a lado."
         partes = [
             (amb.image.build_url(height=360, crop="limit"), etiqueta)
             for etiqueta, amb in (("A", obj.ambiente_a), ("B", obj.ambiente_b))
@@ -260,6 +260,6 @@ class VitrinaAdmin(admin.ModelAdmin):
         return format_html_join(
             "",
             '<figure style="display:inline-block;margin:0 12px 0 0;text-align:center">'
-            '<img src="{}" style="height:180px;border-radius:8px"><figcaption>Estilo {}</figcaption></figure>',
+            '<img src="{}" style="height:180px;border-radius:8px"><figcaption>Foto {}</figcaption></figure>',
             partes,
         )

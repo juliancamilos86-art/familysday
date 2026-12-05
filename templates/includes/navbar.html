@@ -5,7 +5,7 @@
             <i class="bi bi-list"></i>
         </button>
 
-        <a href="{% url 'core:home' %}" class="brand brand--logo" aria-label="{{ site_name }} - Inicio">
+        <a href="{% url 'core:home' %}" class="brand brand--logo{% if config.logo %} brand--foto{% endif %}" aria-label="{{ site_name }} - Inicio">
             {% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}
         </a>
 
@@ -44,7 +44,7 @@
 <!-- Menú para celular (el botón solo existe por debajo de 992 px; en escritorio el encabezado no cambia) -->
 <div class="offcanvas offcanvas-start nav-offcanvas" tabindex="-1" id="navMenu" aria-labelledby="navMenuLabel">
     <div class="offcanvas-header">
-        <span class="brand brand--logo" id="navMenuLabel">{% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}</span>
+        <span class="brand brand--logo{% if config.logo %} brand--foto{% endif %}" id="navMenuLabel">{% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}</span>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
     </div>
     <div class="offcanvas-body">

@@ -35,7 +35,7 @@
                 <span data-precio-actual>{{ product.price|cop }}</span>
             {% endif %}
         </div>
-        <p class="pd__cuotas"><i class="bi bi-credit-card-2-front"></i> Desde <strong data-precio-cuota>{{ product.cuota_desde|cop }}</strong> al mes en 12 cuotas con Addi o Sistecrédito. <small class="text-muted">Valor informativo, sujeto a aprobación.</small></p>
+{% if not product.precio_a_consultar %}        <p class="pd__cuotas"><i class="bi bi-credit-card-2-front"></i> Desde <strong data-precio-cuota>{{ product.cuota_desde|cop }}</strong> al mes en 12 cuotas con Addi o Sistecrédito. <small class="text-muted">Valor informativo, sujeto a aprobación.</small></p>{% endif %}
 
         {% if product.description %}<p class="pd__desc mb-4">{{ product.description }}</p>{% endif %}
         {% if product.ficha_tecnica %}
@@ -81,6 +81,16 @@
             </div>
             {% endif %}
 
+            {% if product.precio_a_consultar %}
+            <div class="cotizar-box">
+                <p class="mb-2 fw-semibold">Este mueble se fabrica y cotiza a tu medida.</p>
+                {% if site_whatsapp_number %}
+                {% with base="Hola, quiero cotizar "|add:product.name %}{% with msg=base|add:" - "|add:request.build_absolute_uri %}
+                <a href="https://wa.me/{{ site_whatsapp_number }}?text={{ msg|urlencode }}" target="_blank" rel="noopener" class="btn btn-accent btn-lg w-100"><i class="bi bi-whatsapp me-2"></i>Cotizar por WhatsApp</a>
+                {% endwith %}{% endwith %}
+                {% endif %}
+            </div>
+            {% else %}
             <div class="buy-box__row">
                 <label class="d-flex flex-column fw-semibold small">
                     Cantidad
@@ -88,9 +98,10 @@
                 </label>
                 <button type="submit" class="btn btn-accent btn-lg flex-grow-1">Agregar al carrito</button>
             </div>
+            {% endif %}
         </form>
 
-        {% if site_whatsapp_number %}
+        {% if site_whatsapp_number and not product.precio_a_consultar %}
         {% with base="Hola, quiero información sobre "|add:product.name %}{% with msg=base|add:" - "|add:request.build_absolute_uri %}
         <a href="https://wa.me/{{ site_whatsapp_number }}?text={{ msg|urlencode }}" target="_blank" rel="noopener" class="btn btn-ghost w-100 mt-3 ask-whatsapp">
             <i class="bi bi-whatsapp me-2"></i>Preguntar por este mueble

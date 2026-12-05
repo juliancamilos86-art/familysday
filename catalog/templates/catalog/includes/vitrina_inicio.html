@@ -1,59 +1,79 @@
 {% load static %}{% if vitrina %}
-<!-- Vitrina: el mismo espacio con dos estilos -->
+<!-- Modelo de la portada (cama vestida): el mueble como en un maniqui, solo y con sus accesorios -->
 <div class="stack-panel home-vitrina">
-    <link rel="stylesheet" href="{% static 'css/vitrina.css' %}">
-    <section class="vitrina" data-vitrina data-base="a" data-estado="a" aria-label="Vitrina: el mismo espacio con dos estilos">
-        <h2 class="vitrina__titulo">
-            {% for s in estados %}<span class="vt vt--{{ s.clave }}"{% if s.clave == "b" %} aria-hidden="true"{% endif %}><b>{{ s.resaltado }}</b> {{ s.resto }}</span>{% endfor %}
-        </h2>
+    <link rel="stylesheet" href="{% static 'css/modelo.css' %}">
+    <section class="modelo" data-vitrina data-base="a" data-estado="a"{% if doble %} data-doble{% endif %} aria-labelledby="modelo-titulo">
+        <div class="modelo__grid">
+            <div class="modelo__texto">
+                <span class="modelo__eyebrow">El modelo de la casa</span>
+                <h2 class="modelo__titulo" id="modelo-titulo">
+                    {% for s in estados %}<span class="vt vt--{{ s.clave }}"{% if s.clave == "b" %} aria-hidden="true"{% endif %}><b>{{ s.resaltado }}</b> {{ s.resto }}</span>{% endfor %}
+                </h2>
 
-        <div class="vitrina__escena">
-            <div class="vitrina__card" aria-hidden="true"></div>
+                {% if doble %}
+                <div class="modelo__switch" role="group" aria-label="Cómo ver el modelo">
+                    {% for s in estados %}<button type="button" class="modelo__opcion" data-vitrina-ir="{{ s.clave }}" aria-pressed="{% if s.clave == 'a' %}true{% else %}false{% endif %}">{{ s.etiqueta }}</button>{% endfor %}
+                    <span class="modelo__luz" aria-hidden="true"></span>
+                </div>
+                {% endif %}
 
-            <div class="vitrina__info">
-                {% for s in estados %}
-                <div class="vi vi--{{ s.clave }}">
-                    {% if s.etiqueta %}<span class="vi__tag">{{ s.etiqueta }}</span>{% endif %}
-                    <h3 class="vi__nombre">{{ s.nombre }}</h3>
-                    {% if s.descripcion %}<p class="vi__desc">{{ s.descripcion }}</p>{% endif %}
-                    <div class="vi__compra">
-                        <b class="vi__precio">{{ s.total|cop }}</b>
-                        <a class="vi__btn" href="{{ s.url }}">Ver ambiente <span aria-hidden="true">&rarr;</span></a>
+                <div class="modelo__info">
+                    {% for s in estados %}
+                    <div class="vi vi--{{ s.clave }}"{% if s.clave == "b" %} aria-hidden="true"{% endif %}>
+                        {% if s.descripcion %}<p class="vi__desc">{{ s.descripcion }}</p>{% endif %}
+                        {% if s.puntos %}
+                        <ol class="mlist" aria-label="Piezas del modelo">
+                            {% for it in s.puntos %}
+                            <li>
+                                <a class="mlist__item" href="{{ it.p.get_absolute_url }}" data-vn="{{ it.n }}">
+                                    <span class="mlist__n">{{ it.n }}</span>
+                                    <img src="{{ it.p.default_color.image|cdn:'w_160' }}" alt="" loading="lazy" decoding="async">
+                                    <span class="mlist__txt"><small>{{ it.label }}</small><b>{{ it.p.name }}</b></span>
+                                    <span class="mlist__pr">{{ it.p.current_price|cop }}</span>
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ol>
+                        {% endif %}
+                        <div class="vi__compra">
+                            {% if s.total %}<p class="vi__total"><small>{% if s.piezas > 1 %}Todo el modelo &middot; {{ s.piezas }} piezas{% else %}Precio{% endif %}</small><b>{{ s.total|cop }}</b></p>{% endif %}
+                            <a class="vi__btn" href="{{ s.url }}">{% if s.piezas > 1 %}Comprar el modelo completo{% else %}Ver y comprar{% endif %} <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                        {% if s.piezas > 1 %}<p class="vi__nota">Llévate todo o solo las piezas que quieras. Fabricación propia en Madrid.</p>{% endif %}
                     </div>
-                    <p class="vi__nota">{{ s.puntos|length }} mueble{{ s.puntos|length|pluralize }} &middot; compra el ambiente completo o por piezas</p>
-                </div>
-                {% endfor %}
-            </div>
-
-            <div class="vitrina__modelo" data-vitrina-modelo role="button" tabindex="0" aria-label="Cambiar entre los dos estilos del espacio">
-                {% for s in estados %}
-                <img class="vm vm--{{ s.clave }}" src="{{ s.imagen|cdn:'w_1000' }}" alt="Ambiente {{ s.nombre }}" decoding="async"{% if s.clave == "a" %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
-                {% endfor %}
-                {% for s in estados %}
-                <div class="vchips vchips--{{ s.clave }}" aria-hidden="true">
-                    {% for it in s.puntos %}{% if it.x %}
-                    <span class="vchip vchip--{{ it.lado }}" style="left: {{ it.x }}%; top: {{ it.y }}%;"><i class="vchip__dot"></i><span class="vchip__box"><small>{% if it.label %}{{ it.label }}{% else %}Prenda {{ it.n }}{% endif %}</small>{{ it.p.name }}</span></span>
-                    {% endif %}{% endfor %}
-                </div>
-                {% endfor %}
-                <span class="vitrina__pista vitrina__pista--a" aria-hidden="true"><span class="pm">Pasa el mouse por el espacio</span><span class="pt">Toca la imagen para ver el otro estilo</span></span>
-                <span class="vitrina__pista vitrina__pista--b" aria-hidden="true">Clic para quedarte con este estilo</span>
-            </div>
-
-            {% for s in estados %}
-            <a class="vitrina__comprar vc--{{ s.clave }}" href="{{ s.url }}"><span>Comprar<br>ambiente</span></a>
-            {% endfor %}
-
-            <div class="vitrina__thumbs">
-                {% for s in estados %}
-                <div class="vth vth--{{ s.clave }}">
-                    {% for it in s.puntos|slice:":3" %}
-                    <a class="vth__item" href="{{ it.p.get_absolute_url }}" title="{{ it.p.name }}">
-                        <img src="{{ it.p.default_color.image|cdn:'w_200' }}" alt="{{ it.p.name }}" loading="lazy" decoding="async">
-                        <span>{{ it.p.current_price|cop }}</span>
-                    </a>
                     {% endfor %}
                 </div>
+            </div>
+
+            <div class="modelo__escenario">
+                <span class="modelo__foco" aria-hidden="true"></span>
+                <div class="modelo__foto" data-vitrina-modelo{% if doble %} role="button" tabindex="0" aria-label="Cambiar entre {{ estados.0.etiqueta }} y {{ estados.1.etiqueta }}"{% endif %}>
+                    {% for s in estados %}
+                    <img class="vm vm--{{ s.clave }}" src="{{ s.imagen|cdn:'w_1400' }}" alt="{{ s.nombre }}" decoding="async"{% if s.clave == "a" %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                    {% endfor %}
+                    {% for s in estados %}
+                    <div class="vpins vpins--{{ s.clave }}">
+                        {% for it in s.puntos %}{% if it.x %}
+                        <a class="vpin vpin--{{ it.lado }}" href="{{ it.p.get_absolute_url }}" style="left: {{ it.x }}%; top: {{ it.y }}%;" data-vn="{{ it.n }}" tabindex="-1" aria-label="{{ it.p.name }}">
+                            <span class="vpin__n">{{ it.n|add:0 }}</span>
+                            <span class="vpin__box"><small>{{ it.label }}</small>{{ it.p.name }} &middot; {{ it.p.current_price|cop }}</span>
+                        </a>
+                        {% endif %}{% endfor %}
+                    </div>
+                    {% endfor %}
+                    {% if doble %}
+                    <span class="modelo__pista modelo__pista--a" aria-hidden="true"><span class="pm">Pasa el mouse para ver todos los accesorios</span><span class="pt">Toca la foto para ver todos los accesorios</span></span>
+                    <span class="modelo__pista modelo__pista--b" aria-hidden="true">Haz clic para quedarte con esta vista</span>
+                    {% endif %}
+                </div>
+
+                {% for s in estados %}
+                <a class="mtag mtag--{{ s.clave }}" href="{{ s.url }}"{% if s.clave == "b" %} tabindex="-1"{% endif %}>
+                    <span class="mtag__hilo" aria-hidden="true"></span>
+                    <small>{{ s.etiqueta }}</small>
+                    <b>{% if s.total %}{{ s.total|cop }}{% else %}Cotízalo{% endif %}</b>
+                    <span>{{ s.piezas }} pieza{{ s.piezas|pluralize }}</span>
+                </a>
                 {% endfor %}
             </div>
         </div>

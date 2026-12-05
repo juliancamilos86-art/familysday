@@ -127,7 +127,7 @@ def _categorias_con_resumen():
         por_cat.setdefault(p.category_id, []).append(p)
     for c in categorias:
         items = por_cat.get(c.id, [])
-        c.desde = min((p.current_price for p in items), default=None)
+        c.desde = min((p.current_price for p in items if not p.precio_a_consultar), default=None)
         con_foto = next((p for p in items if p.default_color), None)
         c.portada = c.icon if c.icon else (con_foto.default_color.image if con_foto else None)
     return categorias
@@ -299,9 +299,12 @@ def ambiente_add_to_cart(request, pk):
     if not items:
         messages.error(request, "Deja al menos un mueble marcado para agregar al carrito.")
         return volver
-    elegidos, faltan = [], []
+    elegidos, faltan, cotizar = [], [], []
     for it in items:
         p = it.product
+        if p.precio_a_consultar:
+            cotizar.append(p.name)
+            continue
         color_id = request.POST.get(f"color_{it.pk}", "")
         color = next((c for c in p.colors.all() if str(c.pk) == color_id), None) or p.default_color
         medidas = list(p.medidas.all())
@@ -316,6 +319,11 @@ def ambiente_add_to_cart(request, pk):
     if faltan:
         messages.error(request, "Elige una medida disponible para: " + ", ".join(faltan) + ".")
         return volver
+    if not elegidos:
+        messages.info(request, "Estos muebles se cotizan con un asesor: " + ", ".join(cotizar) + ". Escríbenos por WhatsApp.")
+        return volver
+    if cotizar:
+        messages.info(request, "Se cotizan con un asesor y no se agregaron: " + ", ".join(cotizar) + ".")
     carrito = Cart(request)
     for p, color, medida in elegidos:
         carrito.add(product=p, color=color, medida=medida, quantity=1)

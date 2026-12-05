@@ -39,6 +39,10 @@ def add_to_cart(request, product_id):
         Product.objects.prefetch_related("colors", "medidas"), id=product_id, is_active=True
     )
 
+    if product.precio_a_consultar:
+        messages.info(request, f"{product.name} se cotiza con un asesor. Escríbenos por WhatsApp y te damos el precio.")
+        return redirect(product.get_absolute_url())
+
     colores = list(product.colors.all())
     color = None
     if colores:

@@ -33,7 +33,7 @@
         <div class="pie-noche__grid">
             <div class="pie-noche__marca">
                 <div class="pie-noche__top">
-                    <a class="pie-noche__logo pie-noche__logo--placa" href="{% url 'core:home' %}" aria-label="{{ site_name }}: inicio">{% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}</a>
+                    <a class="pie-noche__logo pie-noche__logo--placa{% if config.logo %} brand--foto{% endif %}" href="{% url 'core:home' %}" aria-label="{{ site_name }}: inicio">{% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}</a>
                     <span class="pie-noche__meta">Fabricamos en Madrid, Cundinamarca</span>
                 </div>
                 <p class="pie-noche__lema">{{ site_tagline }}</p>

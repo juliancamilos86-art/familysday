@@ -32,3 +32,8 @@ html[data-theme="dark"] .chip--sistecredito { color: #7db4ff; border-color: rgba
 .feature-tiles.cols-2 { max-width: 980px; margin: 0 auto; }
 .feature-tiles.cols-3 { max-width: 1300px; margin: 0 auto; }
 .feature-tiles.cols-1 .feature-tile__media, .feature-tiles.cols-2 .feature-tile__media { aspect-ratio: 4 / 3; }
+
+/* Logo oficial con fondo negro: sin placa blanca; "screen" hace transparente el negro sobre el azul marino */
+.brand--foto, .pie-noche__logo--placa.brand--foto, html[data-theme="light"] .pie-noche__logo--placa.brand--foto { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+.brand--foto img, .pie-noche__logo--placa.brand--foto img { mix-blend-mode: screen; height: 54px; width: auto; max-width: 230px; min-width: 0; }
+@media (max-width: 575px) { .brand--foto img { height: 44px; } }
