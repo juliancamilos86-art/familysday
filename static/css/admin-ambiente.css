@@ -1,0 +1,19 @@
+/* Family's Day - Admin de Ambientes: ubicar los numeros sobre la foto.
+   Autor: Julian Camilo Quintero Martinez - Junior Infrastructure Engineer. Fecha: 2026-12-05 */
+.lookpick { position: relative; display: inline-block; width: max-content; max-width: 100%; line-height: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 28px rgba(16, 37, 75, .28); }
+.lookpick img { display: block; max-width: min(100%, 760px); height: auto; cursor: crosshair; user-select: none; }
+.lookpick__dots { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.lookpick__dot {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; padding: 0;
+    background: #F2B705; color: #10254B; font: 700 12px/28px ui-monospace, Consolas, monospace; text-align: center;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .45);
+}
+.lookpick__dot.is-active { background: #10254B; color: #fff; outline: 3px solid #F2B705; }
+.lookpick__help { max-width: 760px; margin: 10px 0 0; font-size: 13px; line-height: 1.55; }
+.lookpick__help.is-warn { color: #B3261E; font-weight: 700; }
+.lookpick__badge {
+    display: inline-block; min-width: 26px; margin-right: 6px; padding: 2px 5px; border-radius: 6px;
+    background: #F2B705; color: #10254B; font: 700 11px/1.4 ui-monospace, Consolas, monospace; text-align: center; vertical-align: middle;
+}
+tr.lookpick-active td { background: rgba(242, 183, 5, .16) !important; }

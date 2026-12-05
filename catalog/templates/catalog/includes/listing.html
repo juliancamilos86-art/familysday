@@ -1,0 +1,18 @@
+<!-- Cuadricula a todo el ancho, sin espacios (el tamano lo controla "Vista" en la barra) -->
+{% if page.object_list %}
+<div class="tile-grid" data-tile-grid>
+    {% for product in page %}{% include "catalog/includes/product_tile.html" with product=product eager=forloop.first %}{% endfor %}
+</div>
+{% else %}
+<p class="text-center text-muted py-5 container">No encontramos muebles con ese criterio. Prueba otra búsqueda o explora el catálogo.</p>
+{% endif %}
+
+{% if page.paginator.num_pages > 1 %}
+<div class="container">
+<nav class="pagination-simple" aria-label="Paginación">
+    {% if page.has_previous %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page.previous_page_number }}">← Anterior</a>{% endif %}
+    <span class="current">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page.next_page_number }}">Siguiente →</a>{% endif %}
+</nav>
+</div>
+{% endif %}

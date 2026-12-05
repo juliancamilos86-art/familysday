@@ -1,0 +1,900 @@
+### check --deploy
+python : System check identified some issues:
+En línea: 1 Carácter: 42
++ ...  check --deploy`r`n" + ((python manage.py check --deploy 2>&1 | Out-S ...
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (System check identified some issues::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+WARNINGS:
+?: (security.W004) You have not set a value for the SECURE_HSTS_SECONDS setting. If your entire site is served only over SSL, you may 
+want to consider setting a value and enabling HTTP Strict Transport Security. Be sure to read the documentation first; enabling HSTS 
+carelessly can cause serious, irreversible problems.
+?: (security.W008) Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site should be available over both SSL and non-SSL 
+connections, you may want to either set this setting True or configure a load balancer or reverse-proxy server to redirect all 
+connections to HTTPS.
+?: (security.W009) Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' 
+indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's 
+security-critical features will be vulnerable to attack.
+?: (security.W012) SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cookie makes it more difficult for network 
+traffic sniffers to hijack user sessions.
+?: (security.W016) You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to 
+True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.
+?: (security.W018) You should not have DEBUG set to True in deployment.
+
+System check identified 6 issues (0 silenced).
+
+### git log
+cd9f6f2 feat: UI premium, autenticacion, categorias y reparacion de texto corrupto
+0a43b48 fix: Imagen de categoria full cover, correccion de textos y estrellas
+b1557a3 fix: Imagenes adaptables a cualquier dimension, correccion de acentos y estilos
+e09710a feat: Redise├▒o premium de Login/Registro y correcci├│n de imagen en cat├ílogo
+bf7b68c feat: Particulas animadas, resenas con imagen y mejoras premium
+050cbae feat: Tarjetas de categorias premium con imagenes grandes y efecto hover (Bootstrap)
+75d78bd feat: Vista de producto premium con lightbox, productos relacionados y diseno mejorado
+6bd21b1 Backup: Estado inicial antes de redise├▒o premium
+
+### site_name
+accounts\templates\accounts\login.html:3: {% block title %}Iniciar sesión - {{ site_name }}{% endblock %}
+accounts\templates\accounts\signup.html:3: {% block title %}Crear cuenta - {{ site_name }}{% endblock %}
+catalog\templates\catalog\category_detail.html:3: {% block title %}{{ category.name }} - {{ site_name }}{% endblock %}
+catalog\templates\catalog\category_list.html:3: {% block title %}Catálogo - {{ site_name }}{% endblock %}
+catalog\templates\catalog\product_detail.html:4: {% block title %}{{ product.name }} - {{ site_name }}{% endblock %}
+core\context_processors.py:8: Uso en templates: {{ site_name }}, {{ whatsapp_url }}, etc.
+core\context_processors.py:12: "site_name": settings.SITE_NAME,
+familysday\settings.py:152: SITE_NAME = "Almacén de Muebles Family's Day"
+orders\templates\orders\cart.html:3: {% block title %}Tu carrito - {{ site_name }}{% endblock %}
+orders\templates\orders\checkout.html:3: {% block title %}Finalizar compra - {{ site_name }}{% endblock %}
+orders\templates\orders\confirmation.html:3: {% block title %}Pedido confirmado - {{ site_name }}{% endblock %}
+templates\includes\footer.html:4: <h3>{{ site_name }}</h3>
+templates\includes\footer.html:17: <p class="footer__legal">&copy; {{ site_name }}. Todos los derechos reservados.</p>
+templates\includes\navbar.html:5: {{ site_name }}
+templates\base.html:7: <title>{% block title %}{{ site_name }}{% endblock %}</title>
+
+### diff product_detail.html desde e09710a
+diff --git a/catalog/templates/catalog/product_detail.html b/catalog/templates/catalog/product_detail.html
+index cf911f8..b439d64 100644
+--- a/catalog/templates/catalog/product_detail.html
++++ b/catalog/templates/catalog/product_detail.html
+@@ -6,7 +6,7 @@
+ {% block content %}
+ <section class="container section product-detail" data-product-app>
+ 
+-    <!-- GALER├â┬ìA DE IMAGEN (Agrandada y Clickeable) -->
++    <!-- GALER├ìA DE IMAGEN (Agrandada y Clickeable) -->
+     <div class="product-detail__gallery">
+         <img data-product-image
+              src="{{ product.default_color.image.url }}"
+@@ -69,16 +69,16 @@
+     <img id="modalImage" style="max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 0 20px rgba(255,255,255,0.2);">
+ </div>
+ 
+-<!-- SECCI├âÔÇ£N DE PRODUCTOS RELACIONADOS -->
++<!-- SECCI├ôN DE PRODUCTOS RELACIONADOS -->
+ {% if related_products %}
+ <section class="container section related-products" style="margin-top: 4rem; border-top: 1px solid #eee; padding-top: 3rem;">
+-    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">Tambi├â┬®n te puede interesar</h2>
++    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">Tambi├®n te puede interesar</h2>
+     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem;">
+         {% for rel in related_products %}
+         <a href="{{ rel.get_absolute_url }}" style="text-decoration: none; color: inherit; display: block; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+             <div style="height: 200px; overflow: hidden; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+                 {% if rel.default_color %}
+-                    <img src="{{ rel.default_color.image.url }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
++                    <img src="{{ rel.default_color.image.url }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                 {% endif %}
+             </div>
+             <div style="padding: 1.2rem;">
+@@ -92,12 +92,12 @@
+ </section>
+ {% endif %}
+ 
+-<!-- SECCI├âÔÇ£N DE RESE├âÔÇÿAS -->
++<!-- SECCI├ôN DE RESE├æAS -->
+ <section class="container section reviews" style="margin-top: 4rem;">
+     <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A;">
+-        Rese├â┬▒as
++        rese├▒as
+         {% if product.average_rating %}
+-            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 ├ó╦£ÔÇª ({{ product.approved_reviews.count }})</span>
++            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 Ôÿà ({{ product.approved_reviews.count }})</span>
+         {% endif %}
+     </h2>
+ 
+@@ -105,20 +105,20 @@
+         <form method="post" action="{% url 'catalog:add_review' product.slug %}" enctype="multipart/form-data" class="review-form" style="background: #f9f9f9; padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+             {% csrf_token %}
+             <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+-                Calificaci├â┬│n
++                Calificaci├│n
+                 {{ review_form.rating }}
+             </label>
+             <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                 Comentario
+                 {{ review_form.comment }}
+             </label>
+-            <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar rese├â┬▒a</button>
++            <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar rese├▒a</button>
+         </form>
+     {% elif user_has_reviewed %}
+-        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu rese├â┬▒a en este producto. ├é┬íGracias!</p>
++        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu rese├▒a en este producto. Ôÿàacias!</p>
+     {% else %}
+-        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesi├â┬│n</a> o
+-           <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu rese├â┬▒a.</p>
++        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesi├│n</a> o
++           <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu rese├▒a.</p>
+     {% endif %}
+ 
+     <div class="review-list" style="margin-top: 2rem;">
+@@ -137,7 +137,7 @@
+             {% endif %}
+         </article>
+         {% empty %}
+-        <p style="color: #888; font-style: italic;">Este producto todav├â┬¡a no tiene rese├â┬▒as. ├é┬íS├â┬® el primero en comentar!</p>
++        <p style="color: #888; font-style: italic;">Este producto todav├¡a no tiene rese├▒as. Ôÿà┬® el primero en comentar!</p>
+         {% endfor %}
+     </div>
+ </section>
+@@ -183,7 +183,7 @@
+             swatch.addEventListener('click', function() {
+                 const newImage = this.getAttribute('data-color-image');
+                 if (newImage) {
+-                    // Peque├â┬▒o retraso para que el otro script actualice primero la imagen principal
++                    // Peque├▒o retraso para que el otro script actualice primero la imagen principal
+                     setTimeout(() => {
+                         modalImg.src = newImage;
+                     }, 50);
+
+### ARCHIVO: core\context_processors.py
+from django.conf import settings
+
+
+def site_settings(request):
+    """
+    Hace disponibles en cualquier plantilla, sin pasarlos vista por vista,
+    los datos globales del negocio (nombre, whatsapp, redes sociales).
+    Uso en templates: {{ site_name }}, {{ whatsapp_url }}, etc.
+    """
+    whatsapp_message = settings.SITE_WHATSAPP_MESSAGE.replace(" ", "%20")
+    return {
+        "site_name": settings.SITE_NAME,
+        "site_address": settings.SITE_ADDRESS,
+        "site_facebook_url": settings.SITE_FACEBOOK_URL,
+        "site_tiktok_url": settings.SITE_TIKTOK_URL,
+        "whatsapp_url": f"https://wa.me/{settings.SITE_WHATSAPP_NUMBER}?text={whatsapp_message}",
+    }
+
+
+### ARCHIVO: core\views.py
+from django.shortcuts import render
+
+from catalog.models import Banner, Category, Product
+
+
+def home(request):
+    banners = Banner.objects.filter(is_active=True)
+    categories = Category.objects.all()
+    offers = Product.objects.filter(is_active=True, is_on_offer=True)[:8]
+    return render(
+        request,
+        "core/home.html",
+        {"banners": banners, "categories": categories, "offers": offers},
+    )
+
+
+### ARCHIVO: core\urls.py
+from django.urls import path
+
+from . import views
+
+app_name = "core"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+]
+
+
+### ARCHIVO: core\templates\core\home.html
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+{% if banners %}
+<section class="hero-banner">
+    {% for banner in banners %}
+    <a href="{{ banner.link_url|default:'#' }}" class="hero-banner__slide">
+        <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+        <div class="hero-banner__text">
+            <span class="hero-banner__eyebrow">Oferta</span>
+            <h2>{{ banner.title }}</h2>
+            <p>{{ banner.subtitle }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</section>
+{% endif %}
+
+<section class="container section">
+    <h2 class="section__title">Nuestras categorías</h2>
+    <div class="category-grid">
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="category-card">
+            {% if category.icon %}
+                <img src="{{ category.icon.url }}" alt="{{ category.name }}">
+            {% endif %}
+            <span>{{ category.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if offers %}
+<section class="container section">
+    <h2 class="section__title">En oferta</h2>
+    <div class="product-grid">
+        {% for product in offers %}
+            {% include "catalog/includes/product_card.html" with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+
+### ARCHIVO: accounts\views.py
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.views import LoginView, LogoutView
+from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
+
+from .forms import CustomerSignUpForm
+
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("core:home")
+
+    if request.method == "POST":
+        form = CustomerSignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"Bienvenido, {user.username}. Tu cuenta fue creada.")
+            return redirect("core:home")
+    else:
+        form = CustomerSignUpForm()
+
+    return render(request, "accounts/signup.html", {"form": form})
+
+
+class CustomerLoginView(LoginView):
+    template_name = "accounts/login.html"
+    redirect_authenticated_user = True
+
+
+class CustomerLogoutView(LogoutView):
+    next_page = reverse_lazy("core:home")
+
+
+### ARCHIVO: accounts\forms.py
+from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+
+
+class CustomerSignUpForm(UserCreationForm):
+    """
+    Formulario de registro para CLIENTES del sitio (no confundir con el
+    admin). Reutiliza el modelo de usuario estandar de Django, pero estos
+    usuarios se crean siempre con is_staff=False, is_superuser=False, asi
+    que nunca pueden entrar a /admin/.
+    """
+
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = User
+        fields = ["username", "email", "password1", "password2"]
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.email = self.cleaned_data["email"]
+        user.is_staff = False
+        user.is_superuser = False
+        if commit:
+            user.save()
+        return user
+
+
+### ARCHIVO: accounts\urls.py
+from django.urls import path
+
+from . import views
+
+app_name = "accounts"
+
+urlpatterns = [
+    path("registro/", views.signup, name="signup"),
+    path("entrar/", views.CustomerLoginView.as_view(), name="login"),
+    path("salir/", views.CustomerLogoutView.as_view(), name="logout"),
+]
+
+
+### ARCHIVO: templates\base.html
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <meta name="description" content="Fabricantes de salas, comedores, camas, colchones y armarios en Madrid, Cundinamarca.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    {% include "includes/navbar.html" %}
+
+    <main>
+        {% if messages %}
+            <div class="alerts-container">
+                {% for message in messages %}
+                    <div class="alert alert--{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include "includes/footer.html" %}
+    {% include "includes/whatsapp_button.html" %}
+
+    <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+
+<!-- Fondo de Partículas Premium (tsParticles) -->
+<div id="tsparticles" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/engine@4/tsparticles.engine.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4/tsparticles.slim.bundle.min.js"></script>
+<script>
+    (async () => {
+        await loadSlim(tsParticles);
+        await tsParticles.load({
+            id: "tsparticles",
+            options: {
+                background: { color: "transparent" },
+                fpsLimit: 60,
+                interactivity: {
+                    events: {
+                        onHover: { enable: true, mode: "repulse" },
+                        onClick: { enable: true, mode: "push" }
+                    },
+                    modes: {
+                        repulse: { distance: 100, duration: 0.4 },
+                        push: { quantity: 4 }
+                    }
+                },
+                particles: {
+                    color: { value: ["#1B2A4A", "#f1c40f", "#3498db"] },
+                    links: {
+                        color: "#1B2A4A",
+                        distance: 150,
+                        enable: true,
+                        opacity: 0.2,
+                        width: 1
+                    },
+                    move: {
+                        direction: "none",
+                        enable: true,
+                        outModes: { default: "bounce" },
+                        random: false,
+                        speed: 1,
+                        straight: false
+                    },
+                    number: { density: { enable: true, area: 800 }, value: 40 },
+                    opacity: { value: 0.3 },
+                    shape: { type: "circle" },
+                    size: { value: { min: 1, max: 3 } }
+                },
+                detectRetina: true
+            }
+        });
+    })();
+</script>
+</body>
+</html>
+
+
+### ARCHIVO: templates\includes\navbar.html
+{% load static %}
+<header class="navbar">
+    <div class="navbar__inner container">
+        <a href="{% url 'core:home' %}" class="navbar__brand">
+            {{ site_name }}
+        </a>
+
+        <nav class="navbar__links">
+            <a href="{% url 'catalog:category_list' %}">Catálogo</a>
+            <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+            <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+            {% if user.is_authenticated %}
+                <span class="navbar__user">Hola, {{ user.username }}</span>
+                <form action="{% url 'accounts:logout' %}" method="post" class="navbar__logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="navbar__logout-btn">Salir</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}">Crear cuenta</a>
+            {% endif %}
+        </nav>
+
+        <a href="{% url 'orders:cart_detail' %}" class="navbar__cart" aria-label="Ver carrito">
+            <span class="navbar__cart-icon">🛒</span>
+            <span class="navbar__cart-count">{{ cart_items_count }}</span>
+        </a>
+    </div>
+</header>
+
+
+### ARCHIVO: templates\includes\footer.html
+<footer class="footer">
+    <div class="footer__inner container">
+        <div class="footer__col">
+            <h3>{{ site_name }}</h3>
+            <p>{{ site_address }}</p>
+        </div>
+        <div class="footer__col">
+            <h3>Síguenos</h3>
+            <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+            <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+        </div>
+        <div class="footer__col">
+            <h3>Entregas</h3>
+            <p>Servicio de entregas y acarreos dentro y fuera de Madrid, Cundinamarca.</p>
+        </div>
+    </div>
+    <p class="footer__legal">&copy; {{ site_name }}. Todos los derechos reservados.</p>
+</footer>
+
+
+### ARCHIVO: templates\includes\whatsapp_button.html
+<a href="{{ whatsapp_url }}"
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener"
+   aria-label="Escribenos por WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2m0 1.8c2.19 0 4.25.85 5.8 2.41a8.15 8.15 0 0 1 2.4 5.8c0 4.52-3.68 8.2-8.21 8.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.13 8.13 0 0 1-1.26-4.35c0-4.53 3.69-8.2 8.24-8.2M8.53 6.7c-.17 0-.45.06-.68.32-.24.25-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.87 4.43 3.92 2.19.87 2.64.7 3.11.65.48-.04 1.54-.62 1.75-1.23s.22-1.12.15-1.23c-.06-.1-.24-.16-.5-.28s-1.55-.76-1.79-.85c-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.18-.31.2-.57.07-.26-.13-1.1-.4-2.09-1.28-.77-.68-1.29-1.53-1.44-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.31.4-.47.13-.15.17-.26.26-.44.08-.17.04-.33-.02-.46-.06-.13-.59-1.45-.82-1.98-.21-.5-.43-.44-.59-.45z"/>
+    </svg>
+</a>
+
+
+### ARCHIVO: catalog\templates\catalog\includes\product_card.html
+{% load static %}
+<a href="{{ product.get_absolute_url }}" class="product-card">
+    {% if product.default_color %}
+        <img src="{{ product.default_color.image.url }}" alt="{{ product.name }}" class="product-card__img">
+    {% endif %}
+    {% if product.is_on_offer %}
+        <span class="product-card__badge">Oferta</span>
+    {% endif %}
+    <div class="product-card__body">
+        <h3>{{ product.name }}</h3>
+        <div class="product-card__price">
+            {% if product.is_on_offer %}
+                <span class="product-card__price--old">${{ product.price|floatformat:0 }}</span>
+                <span class="product-card__price--offer">${{ product.offer_price|floatformat:0 }}</span>
+            {% else %}
+                <span>${{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+    </div>
+</a>
+
+
+### ARCHIVO: catalog\templates\catalog\product_detail.html
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section product-detail" data-product-app>
+
+    <!-- GALERÍA DE IMAGEN (Agrandada y Clickeable) -->
+    <div class="product-detail__gallery">
+        <img data-product-image
+             src="{{ product.default_color.image.url }}"
+             alt="{{ product.name }} - {{ product.default_color.name }}"
+             class="product-detail__main-img"
+             id="mainProductImage"
+             style="cursor: zoom-in; width: 100%; max-width: 600px; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s ease;">
+    </div>
+
+    <div class="product-detail__info">
+        <p class="product-detail__category" style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: #888;">{{ product.category.name }}</p>
+        <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #1B2A4A;">{{ product.name }}</h1>
+
+        <div class="product-detail__price" style="margin-bottom: 1.5rem;">
+            {% if product.is_on_offer %}
+                <span class="product-detail__price--old" style="text-decoration: line-through; color: #999; font-size: 1.2rem;">${{ product.price|floatformat:0 }}</span>
+                <span class="product-detail__price--offer" style="font-size: 2rem; font-weight: bold; color: #1B2A4A;">${{ product.offer_price|floatformat:0 }}</span>
+            {% else %}
+                <span style="font-size: 2rem; font-weight: bold; color: #1B2A4A;">${{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+
+        <p class="product-detail__description" style="line-height: 1.8; color: #555; margin-bottom: 2rem;">{{ product.description }}</p>
+
+        {% if product.colors.all %}
+        <div class="color-selector" style="margin-bottom: 2rem;">
+            <span class="color-selector__label">Color: <strong data-selected-color-name>{{ product.default_color.name }}</strong></span>
+            <div class="color-selector__swatches" role="radiogroup" aria-label="Selecciona un color" style="margin-top: 10px;">
+                {% for color in product.colors.all %}
+                <button type="button"
+                        class="color-swatch {% if color.is_default %}color-swatch--active{% endif %}"
+                        style="--swatch-color: {{ color.hex_code }}; width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: all 0.2s;"
+                        data-color-id="{{ color.id }}"
+                        data-color-name="{{ color.name }}"
+                        data-color-image="{{ color.image.url }}"
+                        role="radio"
+                        aria-checked="{% if color.is_default %}true{% else %}false{% endif %}"
+                        aria-label="Color {{ color.name }}">
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="add-to-cart-form" style="display: flex; gap: 15px; align-items: flex-end; background: #f9f9f9; padding: 20px; border-radius: 12px;">
+            {% csrf_token %}
+            <input type="hidden" name="color_id" data-selected-color-input value="{{ product.default_color.id }}">
+            <label style="display: flex; flex-direction: column; font-weight: bold; font-size: 0.9rem;">
+                Cantidad
+                <input type="number" name="quantity" value="1" min="1" class="quantity-input" style="margin-top: 5px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; width: 80px;">
+            </label>
+            <button type="submit" class="btn btn--primary" style="padding: 15px 30px; font-size: 1.1rem; border-radius: 8px; font-weight: bold; flex-grow: 1; background-color: #f1c40f; color: #1B2A4A; border: none; cursor: pointer; transition: background 0.3s;">Agregar al carrito</button>
+        </form>
+    </div>
+</section>
+
+<!-- MODAL PARA LA IMAGEN (LIGHTBOX) -->
+<div id="imageModal" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center; cursor: zoom-out;">
+    <span id="closeModal" style="position: absolute; top: 20px; right: 40px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer;">&times;</span>
+    <img id="modalImage" style="max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 0 20px rgba(255,255,255,0.2);">
+</div>
+
+<!-- SECCIÓN DE PRODUCTOS RELACIONADOS -->
+{% if related_products %}
+<section class="container section related-products" style="margin-top: 4rem; border-top: 1px solid #eee; padding-top: 3rem;">
+    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">También te puede interesar</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem;">
+        {% for rel in related_products %}
+        <a href="{{ rel.get_absolute_url }}" style="text-decoration: none; color: inherit; display: block; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+            <div style="height: 200px; overflow: hidden; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+                {% if rel.default_color %}
+                    <img src="{{ rel.default_color.image.url }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                {% endif %}
+            </div>
+            <div style="padding: 1.2rem;">
+                <p style="font-size: 0.8rem; color: #888; text-transform: uppercase; margin-bottom: 0.5rem;">{{ rel.category.name }}</p>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #1B2A4A;">{{ rel.name }}</h3>
+                <p style="font-size: 1.2rem; font-weight: bold; color: #1B2A4A;">${{ rel.current_price|floatformat:0 }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- SECCIÓN DE RESEÑAS -->
+<section class="container section reviews" style="margin-top: 4rem;">
+    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A;">
+        reseñas
+        {% if product.average_rating %}
+            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 ★ ({{ product.approved_reviews.count }})</span>
+        {% endif %}
+    </h2>
+
+    {% if review_form %}
+        <form method="post" action="{% url 'catalog:add_review' product.slug %}" enctype="multipart/form-data" class="review-form" style="background: #f9f9f9; padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+            {% csrf_token %}
+            <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                Calificación
+                {{ review_form.rating }}
+            </label>
+            <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                Comentario
+                {{ review_form.comment }}
+            </label>
+            <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar reseña</button>
+        </form>
+    {% elif user_has_reviewed %}
+        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu reseña en este producto. ★acias!</p>
+    {% else %}
+        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesión</a> o
+           <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu reseña.</p>
+    {% endif %}
+
+    <div class="review-list" style="margin-top: 2rem;">
+        {% for review in product.approved_reviews %}
+        <article class="review-card" style="background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 1rem; border-left: 4px solid #f1c40f;">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <strong style="color: #1B2A4A; font-size: 1.1rem;">{{ review.user.username }}</strong>
+                <span class="review-card__stars" style="color: #f1c40f;">{{ review.stars }}</span>
+                <time style="color: #999; font-size: 0.9rem;">{{ review.created_at|date:"d/m/Y" }}</time>
+            </header>
+            <p style="color: #555; line-height: 1.6;">{{ review.comment }}</p>
+            {% if review.image %}
+                <div style="margin-top: 1rem;">
+                    <img src="{{ review.image.url }}" alt="Imagen de la reseña" style="max-width: 100%; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                </div>
+            {% endif %}
+        </article>
+        {% empty %}
+        <p style="color: #888; font-style: italic;">Este producto todavía no tiene reseñas. ★© el primero en comentar!</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/color-switch.js' %}" defer></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        const mainImg = document.getElementById('mainProductImage');
+        const closeBtn = document.getElementById('closeModal');
+
+        // Abrir modal al hacer clic en la imagen principal
+        mainImg.addEventListener('click', function() {
+            modal.style.display = 'flex';
+            modalImg.src = this.src; // Toma la imagen actual (por si cambiaron el color)
+        });
+
+        // Cerrar modal
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        // Cerrar si se hace clic fuera de la imagen
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Cerrar con la tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key = ***ENMASCARADO***
+                modal.style.display = 'none';
+            }
+        });
+
+        // Actualizar la imagen del modal si el usuario cambia de color
+        const colorSwatches = document.querySelectorAll('.color-swatch');
+        colorSwatches.forEach(swatch => {
+            swatch.addEventListener('click', function() {
+                const newImage = this.getAttribute('data-color-image');
+                if (newImage) {
+                    // Pequeño retraso para que el otro script actualice primero la imagen principal
+                    setTimeout(() => {
+                        modalImg.src = newImage;
+                    }, 50);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+### ARCHIVO: catalog\templates\catalog\category_detail.html
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <header class="category-header">
+        <h1>{{ category.name }}</h1>
+        {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+    </header>
+
+    <div class="product-grid">
+        {% for product in products %}
+            {% include "catalog/includes/product_card.html" with product=product %}
+        {% empty %}
+            <p>Pronto tendremos productos disponibles en esta categoría.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+
+### ARCHIVO: catalog\models.py
+from django.conf import settings
+from django.db import models
+from django.urls import reverse
+from cloudinary.models import CloudinaryField
+
+
+class Category(models.Model):
+    """Categoria de producto: salas, comedores, camas, colchones, armarios..."""
+
+    name = models.CharField("Nombre", max_length=80)
+    slug = models.SlugField("Slug", unique=True)
+    description = models.TextField("Descripcion", blank=True)
+    order = models.PositiveIntegerField("Orden de aparicion", default=0)
+    icon = CloudinaryField("Icono", blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Categoria"
+        verbose_name_plural = "Categorias"
+        ordering = ["order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("catalog:category_detail", args=[self.slug])
+
+
+class Product(models.Model):
+    """Un producto del catalogo (ej: 'Sala modular Bruselas')."""
+
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE, related_name="products", verbose_name="Categoria"
+    )
+    name = models.CharField("Nombre", max_length=140)
+    slug = models.SlugField("Slug", unique=True)
+    description = models.TextField("Descripcion", blank=True)
+    price = models.DecimalField("Precio", max_digits=12, decimal_places=2)
+    is_on_offer = models.BooleanField("En oferta", default=False)
+    offer_price = models.DecimalField(
+        "Precio de oferta", max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    is_active = models.BooleanField("Activo", default=True)
+    created_at = models.DateTimeField("Creado", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Producto"
+        verbose_name_plural = "Productos"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("catalog:product_detail", args=[self.slug])
+
+    @property
+    def current_price(self):
+        if self.is_on_offer and self.offer_price:
+            return self.offer_price
+        return self.price
+
+    @property
+    def default_color(self):
+        return self.colors.filter(is_default=True).first() or self.colors.first()
+
+    @property
+    def average_rating(self):
+        approved = self.reviews.filter(is_approved=True)
+        if not approved:
+            return None
+        return round(sum(r.rating for r in approved) / approved.count(), 1)
+
+    @property
+    def approved_reviews(self):
+        return self.reviews.filter(is_approved=True)
+
+
+class ProductColor(models.Model):
+    """
+    Cada color disponible de un producto, con su propia imagen.
+    Al seleccionar el color en la ficha de producto, el JS cambia la
+    imagen mostrada por la de este registro (ver static/js/color-switch.js).
+    """
+
+    product = models.ForeignKey(Product, on_delete= ***ENMASCARADO***
+    name = models.CharField("Nombre del color", max_length=50)
+    hex_code = models.CharField(
+        "Codigo hex (para el swatch)", max_length=7, help_text="Ej: #1B2A4A"
+    )
+    image = CloudinaryField("Imagen", folder="familysday/productos")
+    is_default = models.BooleanField("Color por defecto", default=False)
+    order = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        verbose_name = "Color de producto"
+        verbose_name_plural = "Colores de producto"
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.product.name} - {self.name}"
+
+
+class ProductGalleryImage(models.Model):
+    """Imagenes adicionales de un color especifico (galeria secundaria)."""
+
+    color = models.ForeignKey(ProductColor, on_delete= ***ENMASCARADO***
+    image = CloudinaryField("Imagen", folder="familysday/galeria")
+    order = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"Galeria de {self.color}"
+
+
+class Banner(models.Model):
+    """Banner de oferta llamativo mostrado en el home."""
+
+    title = models.CharField("Titulo", max_length=120)
+    subtitle = models.CharField("Subtitulo", max_length=200, blank=True)
+    image = CloudinaryField("Imagen", folder="familysday/banners")
+    link_url = models.CharField("Enlace al hacer click", max_length=200, blank=True)
+    is_active = models.BooleanField("Activo", default=True)
+    order = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        verbose_name = "Banner"
+        verbose_name_plural = "Banners"
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.title
+
+
+class Review(models.Model):
+    """
+    Comentario/resena de un cliente sobre un producto, con calificacion
+    de 1 a 5 estrellas. Solo usuarios autenticados (clientes registrados
+    via la app accounts) pueden dejar una resena, y solo una por producto.
+    """
+
+    RATING_CHOICES = [(i, f"{i} estrella{'s' if i != 1 else ''}") for i in range(1, 6)]
+
+    product = models.ForeignKey(Product, on_delete= ***ENMASCARADO***
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="product_reviews"
+    )
+    rating = models.PositiveSmallIntegerField("Calificacion", choices=RATING_CHOICES, default=5)
+    comment = models.TextField("Comentario")
+    image = models.ImageField(upload_to='reviews/', blank=True, null=True, verbose_name='Imagen de la reseña')
+    created_at = models.DateTimeField("Fecha", auto_now_add=True)
+    is_approved = models.BooleanField(
+        "Aprobado",
+        default=True,
+        help_text="Desmarca para ocultar un comentario del sitio publico sin borrarlo.",
+    )
+
+    class Meta:
+        verbose_name = "Reseña"
+        verbose_name_plural = "Reseñas"
+        ordering = ["-created_at"]
+        unique_together = ("product", "user")
+
+    def __str__(self):
+        return f"Reseña de {self.user.username} en {self.product.name}"
+
+    @property
+    def stars(self):
+        return "⭐" * self.rating
+
+

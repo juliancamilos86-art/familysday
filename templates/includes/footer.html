@@ -1,69 +1,100 @@
-<style>
-    .pay-chip { background:#fff; color:#10264c; font-weight:700; font-size:.85rem; padding:6px 14px; border-radius:8px; }
-    .footer-premium a.f-link { color:rgba(255,255,255,.6); text-decoration:none; }
-    .footer-premium a.f-link:hover { color:#f1c40f; }
-</style>
-<footer class="footer-premium" style="background-color:#0d1b2a; color:#fff; padding:4rem 0 2rem;">
-    <div class="container">
-        <div class="text-center mb-5">
-            <p class="text-white-50 mb-4">Aceptamos múltiples métodos de pago y crédito para tu comodidad.</p>
-            <div class="d-flex flex-wrap justify-content-center gap-3 align-items-center">
-                <span class="pay-chip" style="color:#FF6600;">Addi</span>
-                <span class="pay-chip" style="color:#004D9F;">Sistecrédito</span>
-                <span class="pay-chip">Tarjeta crédito / débito</span>
-                <span class="pay-chip">PSE</span>
-                <span class="pay-chip">Pago con asesor</span>
-            </div>
-        </div>
+{% load static %}<footer class="footer pie-noche" data-pie>
+    <canvas class="pie-noche__cielo" aria-hidden="true"></canvas>
+    <div class="container pie-noche__cont">
+        <div class="pie-noche__pagos">
+            <p class="pie-noche__pagos-txt">Paga como prefieras: tarjeta, PSE o a cuotas con Addi y Sistecrédito.</p>
+            <div class="footer-payment-marquee">
+                <div class="footer-payment-track">
 
-        <hr style="border-color:rgba(255,255,255,.1);">
+                    <div class="footer-payment-group">
+                        {% for m in medios_pago %}
+                            {% if m.imagen %}
+                                <img src="{{ m.imagen.url }}" alt="{{ m.nombre }}" class="footer-payment-logo">
+                            {% else %}
+                                <span class="chip">{{ m.nombre }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
 
-        <div class="row g-4 mb-5 mt-3">
-            <div class="col-md-3">
-                <h5 class="fw-bold mb-3">{{ site_name }}</h5>
-                <ul class="list-unstyled text-white-50 small mb-3">
-                    <li class="mb-2">+{{ site_whatsapp_number }}</li>
-                    {% if config.empresa_email %}<li class="mb-2">{{ config.empresa_email }}</li>{% endif %}
-                    <li class="mb-2">{{ site_address }}</li>
-                    {% if config.empresa_razon_social %}<li class="mb-1">{{ config.empresa_razon_social }}</li>{% endif %}
-                    {% if config.empresa_nit %}<li>NIT {{ config.empresa_nit }}</li>{% endif %}
-                </ul>
-                <div class="d-flex gap-3 fs-4">
-                    {% if site_facebook_url %}<a href="{{ site_facebook_url }}" target="_blank" rel="noopener" class="text-white" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
-                    <a href="https://www.instagram.com/familysdaymadrid" target="_blank" rel="noopener" class="text-white" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                    {% if site_tiktok_url %}<a href="{{ site_tiktok_url }}" target="_blank" rel="noopener" class="text-white" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>{% endif %}
+                    <div class="footer-payment-group" aria-hidden="true">
+                        {% for m in medios_pago %}
+                            {% if m.imagen %}
+                                <img src="{{ m.imagen.url }}" alt="" class="footer-payment-logo">
+                            {% else %}
+                                <span class="chip">{{ m.nombre }}</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
                 </div>
             </div>
-            <div class="col-md-3">
-                <h6 class="fw-bold mb-3 text-warning">Políticas</h6>
-                <ul class="list-unstyled">
-                    <li class="mb-2"><a class="f-link" href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20radicar%20una%20PQR%20o%20consultar%20una%20garant%C3%ADa" target="_blank" rel="noopener">PQR y Garantías</a></li>
-                    <li class="mb-2"><a class="f-link" href="https://wa.me/{{ site_whatsapp_number }}" target="_blank" rel="noopener">Datos de Contacto</a></li>
+        </div>
+
+        <div class="pie-noche__grid">
+            <div class="pie-noche__marca">
+                <div class="pie-noche__top">
+                    <a class="pie-noche__logo pie-noche__logo--placa" href="{% url 'core:home' %}" aria-label="{{ site_name }}: inicio">{% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}</a>
+                    <span class="pie-noche__meta">Fabricamos en Madrid, Cundinamarca</span>
+                </div>
+                <p class="pie-noche__lema">{{ site_tagline }}</p>
+                <ul class="list-unstyled pie-noche__datos">
+                    {% if site_whatsapp_number %}<li><i class="bi bi-whatsapp me-2"></i>{{ site_phone_display }}{% if site_phone_2_display %} · {{ site_phone_2_display }}{% endif %}</li>{% endif %}
+                    {% if config.empresa_email %}<li><i class="bi bi-envelope me-2"></i>{{ config.empresa_email }}</li>{% endif %}
+                    {% if site_address %}<li><i class="bi bi-geo-alt me-2"></i>{{ site_address }}</li>{% endif %}
+                    {% if config.empresa_razon_social %}<li>{{ config.empresa_razon_social }}</li>{% endif %}
+                    {% if config.empresa_nit %}<li>NIT {{ config.empresa_nit }}</li>{% endif %}
+                    {% if config.horario %}<li><i class="bi bi-clock me-2"></i>{{ config.horario }}</li>{% endif %}
                 </ul>
+                <div class="social-links pie-noche__redes">
+                    {% if site_facebook_url %}<a href="{{ site_facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+                    {% if site_instagram_url %}<a href="{{ site_instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+                    {% if site_tiktok_url %}<a href="{{ site_tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>{% endif %}
+                </div>
             </div>
-            <div class="col-md-3">
-                <h6 class="fw-bold mb-3 text-warning">Te puede interesar</h6>
+
+            <nav class="pie-noche__col" aria-label="Políticas">
+                <h6>Políticas</h6>
                 <ul class="list-unstyled">
-                    <li class="mb-2"><a class="f-link" href="{% url 'core:home' %}">Inicio</a></li>
-                    <li class="mb-2"><a class="f-link" href="{% url 'catalog:category_list' %}">Catálogo</a></li>
+                    {% for p in paginas_footer %}{% if p.slug != "compra-a-credito" %}
+                    <li><a class="f-link" href="{{ p.get_absolute_url }}">{{ p.titulo }}</a></li>
+                    {% endif %}{% endfor %}
+                    {% if site_whatsapp_number %}
+                    <li><a class="f-link" href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20radicar%20una%20PQR%20o%20consultar%20una%20garant%C3%ADa" target="_blank" rel="noopener">PQR y Garantías</a></li>
+                    {% endif %}
+                    <li><a class="f-link" href="https://sic.gov.co/" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
                 </ul>
-            </div>
-            <div class="col-md-3">
-                <h6 class="fw-bold mb-3 text-warning">Suscríbete a nuestro boletín</h6>
-                <p class="text-white-50 small">Recibe nuestras ofertas y novedades.</p>
-                <form method="post" action="{% url 'newsletter_subscribe' %}" class="d-flex gap-2">
+            </nav>
+
+            <nav class="pie-noche__col" aria-label="Te puede interesar">
+                <h6>Te puede interesar</h6>
+                <ul class="list-unstyled">
+                    <li><a class="f-link" href="{% url 'core:home' %}">Inicio</a></li>
+                    {% if pagina_credito %}<li><a class="f-link" href="{{ pagina_credito.get_absolute_url }}">Compra a crédito</a></li>{% endif %}
+                    {% for c in nav_categories %}<li><a class="f-link" href="{{ c.get_absolute_url }}">{{ c.name }}</a></li>{% endfor %}
+                    <li><a class="f-link" href="{% url 'catalog:product_search' %}">Todos los muebles</a></li>
+                </ul>
+            </nav>
+
+            <div class="pie-noche__boletin">
+                <h6>Suscríbete a nuestro boletín</h6>
+                <p class="pie-noche__boletin-txt">Recibe nuestras promociones y novedades en muebles.</p>
+                <form method="post" action="{% url 'newsletter_subscribe' %}" class="pie-noche__form">
                     {% csrf_token %}
-                    <input type="email" name="email" required class="form-control form-control-sm" placeholder="Correo electrónico" aria-label="Correo electrónico">
+                    <input type="email" name="email" required class="pie-noche__correo" placeholder="Correo electrónico" aria-label="Correo electrónico">
                     <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px;">
-                    <button type="submit" class="btn btn-warning btn-sm fw-bold">Suscribirme</button>
+                    <button type="submit" class="pie-noche__enviar" aria-label="Suscribirme"><i class="bi bi-arrow-right" aria-hidden="true"></i><span class="visually-hidden">Suscribirme</span></button>
                 </form>
+                <p class="pie-noche__luna" data-luna>Luna de hoy</p>
+                <p class="pie-noche__copy">&copy; {% now "Y" %} {{ site_name }}. Todos los derechos reservados.</p>
             </div>
         </div>
 
-        <hr style="border-color:rgba(255,255,255,.1);">
-
-        <div class="text-center text-white-50 small mt-4">
-            &copy; {% now "Y" %} {{ site_name }}. Todos los derechos reservados.
-        </div>
+        <ul class="footer-legal pie-noche__legal">
+            {% for p in paginas_legales %}<li><a href="{{ p.get_absolute_url }}">{{ p.titulo }}</a></li>{% endfor %}
+            <li><button type="button" data-cookie-settings>Configuración de cookies</button></li>
+            <li><a href="{% url 'core:mapa' %}">Mapa del sitio</a></li>
+            <li><a href="{% url 'core:ubicacion' %}">Ubicación{% if ubicacion %}: {{ ubicacion.ciudad }}{% endif %}</a></li>
+        </ul>
     </div>
+    {% load footer_tags %}{% footer_arte %}
 </footer>

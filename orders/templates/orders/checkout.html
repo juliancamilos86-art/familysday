@@ -3,77 +3,112 @@
 {% block title %}Finalizar compra - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="container py-5">
+<section class="container section">
     <div class="text-center mb-5">
-        <h1 class="display-5 fw-bold" style="color: #1B2A4A;">Finalizar compra</h1>
-        <p class="lead text-muted">Comprando como <strong style="color: #1B2A4A;">{{ user.username }}</strong></p>
+        <h1 class="section-title title-rgb">Finalizar compra</h1>
+        <p class="text-muted">Comprando como <strong>{{ user.username }}</strong></p>
     </div>
 
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <form method="post" class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="card-body p-4 p-md-5">
-                    {% csrf_token %}
-
-                    <h4 class="mb-4" style="color: #1B2A4A; font-weight: 700;">📦 Datos de envío</h4>
-
-                    <div class="row g-3 mb-4">
-                        <div class="col-12">
-                            <label class="form-label fw-semibold" style="color: #1B2A4A;">Nombre completo</label>
-                            <input type="text" name="customer_name" value="{{ user.get_full_name|default:user.username }}" class="form-control form-control-lg rounded-3" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color: #1B2A4A;">Teléfono (WhatsApp)</label>
-                            <input type="tel" name="customer_phone" class="form-control form-control-lg rounded-3" placeholder="Ej: 3203407607" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color: #1B2A4A;">Correo electrónico</label>
-                            <input type="email" name="customer_email" value="{{ user.email }}" class="form-control form-control-lg rounded-3">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold" style="color: #1B2A4A;">Dirección de entrega</label>
-                            <input type="text" name="address" class="form-control form-control-lg rounded-3" placeholder="Ej: Cra 21 # 6-65, Barrio Sosiego, Madrid" required>
-                        </div>
+    <form method="post" class="row g-4 justify-content-center">
+        {% csrf_token %}
+        <div class="col-lg-7">
+            <div class="panel p-4 p-md-5 mb-4">
+                <h2 class="h4 mb-4"><i class="bi bi-person-vcard me-2" style="color:var(--accent);"></i>Tus datos</h2>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="customer_name">Nombre completo</label>
+                        <input id="customer_name" type="text" name="customer_name" value="{{ post.customer_name }}" class="form-control form-control-lg" required autocomplete="name">
                     </div>
-
-                    <h4 class="mb-4 mt-4" style="color: #1B2A4A; font-weight: 700;">💳 Método de pago</h4>
-
-                    <div class="payment-methods mb-4">
-                        <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100 payment-option" style="cursor: pointer;">
-                            <input type="radio" name="payment_method" value="WOMPI" required class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
-                            <span class="fw-semibold" style="color: #1B2A4A;">Wompi (Tarjeta / PSE)</span>
-                        </label>
-                        
-                        <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100 payment-option" style="cursor: pointer;">
-                            <input type="radio" name="payment_method" value="ADDI" class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
-                            <span class="fw-bold fs-5" style="color: #FF6600;">Addi</span>
-                            <span class="fw-semibold" style="color: #1B2A4A;">- Paga en cuotas</span>
-                        </label>
-                        
-                        <label class="d-flex align-items-center gap-3 p-3 border rounded-3 mb-2 w-100 payment-option" style="cursor: pointer;">
-                            <input type="radio" name="payment_method" value="SISTECREDITO" class="form-check-input mt-0" style="width: 1.2rem; height: 1.2rem;">
-                            <span class="fw-bold fs-5" style="color: #004D9F;">Sistecrédito</span>
-                            <span class="fw-semibold" style="color: #1B2A4A;">- Financia tu compra</span>
-                        </label>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold" for="customer_document_type">Tipo de documento</label>
+                        <select id="customer_document_type" name="customer_document_type" class="form-select form-select-lg">
+                            {% for value, label in doc_choices %}<option value="{{ value }}"{% if post.customer_document_type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                        </select>
                     </div>
-
-                    <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-4" style="background: #f8f9fa;">
-                        <span class="fs-5 fw-bold" style="color: #1B2A4A;">Total a pagar:</span>
-                        <span class="fs-4 fw-bold" style="color: #1B2A4A;">${{ cart.get_total|floatformat:0 }}</span>
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold" for="customer_document">Número de documento</label>
+                        <input id="customer_document" type="text" inputmode="numeric" name="customer_document" value="{{ post.customer_document }}" class="form-control form-control-lg" maxlength="20">
+                        <div class="form-text">Obligatorio si pagas con Addi o Sistecrédito.</div>
                     </div>
-
-                    <button type="submit" class="btn btn-lg w-100 rounded-3 fw-bold" style="background-color: #f1c40f; color: #1B2A4A; padding: 14px;">
-                        Confirmar pedido y notificar por WhatsApp
-                    </button>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="customer_phone">Celular (WhatsApp)</label>
+                        <input id="customer_phone" type="tel" name="customer_phone" value="{{ post.customer_phone }}" class="form-control form-control-lg" placeholder="Ej: 3001234567" required autocomplete="tel">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="customer_email">Correo electrónico</label>
+                        <input id="customer_email" type="email" name="customer_email" value="{{ post.customer_email }}" class="form-control form-control-lg" autocomplete="email">
+                    </div>
                 </div>
-            </form>
-        </div>
-    </div>
-</section>
+            </div>
 
-<style>
-    .payment-option { transition: all 0.2s; border-color: #dee2e6 !important; }
-    .payment-option:hover { border-color: #f1c40f !important; background-color: #fffdf5; }
-    .form-control:focus { border-color: #f1c40f; box-shadow: 0 0 0 0.25rem rgba(241, 196, 15, 0.25); }
-</style>
+            <div class="panel p-4 p-md-5">
+                <h2 class="h4 mb-4"><i class="bi bi-truck me-2" style="color:var(--accent);"></i>Entrega del mueble</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="department">Departamento</label>
+                        <select id="department" name="department" class="form-select form-select-lg">
+                            <option value="">Elige tu departamento</option>
+                            {% for d in departamentos %}<option value="{{ d }}"{% if post.department == d %} selected{% endif %}>{{ d }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="city">Ciudad o municipio</label>
+                        <input id="city" type="text" name="city" value="{{ post.city }}" class="form-control form-control-lg" required autocomplete="address-level2">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="address">Dirección de entrega</label>
+                        <input id="address" type="text" name="address" value="{{ post.address }}" class="form-control form-control-lg" placeholder="Calle, número, barrio, conjunto o torre" required autocomplete="street-address">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="notes">Indicaciones para el acarreo (opcional)</label>
+                        <input id="notes" type="text" name="notes" value="{{ post.notes }}" class="form-control form-control-lg" maxlength="250" placeholder="Ej: piso 4 sin ascensor, escaleras angostas">
+                        <div class="form-text">Nos ayuda a llevar el mueble sin contratiempos.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel p-4 p-md-5 mb-4">
+                <h2 class="h4 mb-3"><i class="bi bi-credit-card me-2" style="color:var(--accent);"></i>Método de pago</h2>
+                <div class="d-grid gap-2 mb-2">
+                    {% for o in opciones_pago %}
+                    <label class="payment-option d-flex align-items-center gap-3">
+                        <input type="radio" name="payment_method" value="{{ o.value }}" required class="form-check-input mt-0"{% if post.payment_method == o.value %} checked{% endif %}>
+                        <span>
+                            <span class="fw-bold d-block">{{ o.title }}</span>
+                            <span class="small text-muted">{{ o.subtitle }}{% if not o.online %} · te contacta un asesor{% endif %}</span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="small text-muted mb-0">El crédito con Addi o Sistecrédito está sujeto a la aprobación de cada entidad.</p>
+            </div>
+
+            <div class="panel p-4 p-md-5">
+                <h2 class="h4 mb-3">Tu pedido</h2>
+                <ul class="list-unstyled mb-3">
+                    {% for item in cart %}
+                    <li class="d-flex justify-content-between gap-3 py-2" style="border-bottom:1px solid var(--line);">
+                        <span class="small">{{ item.quantity }} × {{ item.product.name }}{% if item.color or item.medida %}<br><span class="text-muted">{{ item.color.name }}{% if item.color and item.medida %} · {% endif %}{{ item.medida.name }}</span>{% endif %}</span>
+                        <span class="fw-semibold text-nowrap">{{ item.subtotal|cop }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-3" style="background:var(--surface-2);">
+                    <span class="fs-5 fw-bold">Total</span>
+                    <span class="fs-4 fw-bold">{{ cart.get_total|cop }}</span>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="accept_terms" id="accept_terms" required>
+                    <label class="form-check-label small text-muted" for="accept_terms">
+                        Acepto los términos y condiciones y autorizo el tratamiento de mis datos personales conforme a la política de privacidad{% if paginas_legales %} (consulta: {% for p in paginas_legales %}<a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener" class="link-accent">{{ p.titulo }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}){% endif %}.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-accent btn-lg w-100 py-3">Confirmar pedido</button>
+                <p class="text-center small text-muted mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>Pago seguro. No guardamos datos de tu tarjeta.</p>
+            </div>
+        </div>
+    </form>
+</section>
 {% endblock %}

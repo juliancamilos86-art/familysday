@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section cat-section">
+    <header class="cat-hero">
+        <span class="cat-hero__eyebrow">Catálogo</span>
+        <h1 class="cat-hero__title">Nuestras categorías</h1>
+        <p class="cat-hero__lead">Explora cada línea de muebles y encuentra la pieza ideal para tu hogar.</p>
+    </header>
+
+    {% if categories %}
+    <div class="cat-grid">
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="cat-card" aria-label="Ver {{ category.name }}">
+            <div class="cat-card__media">
+                {% if category.icon %}
+                    <img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy" decoding="async">
+                {% else %}
+                    <div class="cat-card__placeholder" aria-hidden="true">&#9638;</div>
+                {% endif %}
+            </div>
+            <div class="cat-card__body">
+                <h2 class="cat-card__name">{{ category.name }}</h2>
+                <span class="cat-card__arrow" aria-hidden="true"></span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="cat-empty">Pronto publicaremos nuestras categorías.</p>
+    {% endif %}
+</section>
+{% endblock %}

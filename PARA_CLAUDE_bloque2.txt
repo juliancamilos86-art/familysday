@@ -1,0 +1,1980 @@
+### check --deploy
+python : System check identified some issues:
+En línea: 1 Carácter: 42
++ ...  check --deploy`r`n" + ((python manage.py check --deploy 2>&1 | Out-S ...
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (System check identified some issues::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+WARNINGS:
+?: (security.W004) You have not set a value for the SECURE_HSTS_SECONDS setting. If your entire site is served only over SSL, you may 
+want to consider setting a value and enabling HTTP Strict Transport Security. Be sure to read the documentation first; enabling HSTS 
+carelessly can cause serious, irreversible problems.
+?: (security.W008) Your SECURE_SSL_REDIRECT setting is not set to True. Unless your site should be available over both SSL and non-SSL 
+connections, you may want to either set this setting True or configure a load balancer or reverse-proxy server to redirect all 
+connections to HTTPS.
+?: (security.W009) Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' 
+indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's 
+security-critical features will be vulnerable to attack.
+?: (security.W012) SESSION_COOKIE_SECURE is not set to True. Using a secure-only session cookie makes it more difficult for network 
+traffic sniffers to hijack user sessions.
+?: (security.W016) You have 'django.middleware.csrf.CsrfViewMiddleware' in your MIDDLEWARE, but you have not set CSRF_COOKIE_SECURE to 
+True. Using a secure-only CSRF cookie makes it more difficult for network traffic sniffers to steal the CSRF token.
+?: (security.W018) You should not have DEBUG set to True in deployment.
+
+System check identified 6 issues (0 silenced).
+
+### git log
+cd9f6f2 feat: UI premium, autenticacion, categorias y reparacion de texto corrupto
+0a43b48 fix: Imagen de categoria full cover, correccion de textos y estrellas
+b1557a3 fix: Imagenes adaptables a cualquier dimension, correccion de acentos y estilos
+e09710a feat: Redise├▒o premium de Login/Registro y correcci├│n de imagen en cat├ílogo
+bf7b68c feat: Particulas animadas, resenas con imagen y mejoras premium
+050cbae feat: Tarjetas de categorias premium con imagenes grandes y efecto hover (Bootstrap)
+75d78bd feat: Vista de producto premium con lightbox, productos relacionados y diseno mejorado
+6bd21b1 Backup: Estado inicial antes de redise├▒o premium
+
+### site_name
+accounts\templates\accounts\login.html:3: {% block title %}Iniciar sesión - {{ site_name }}{% endblock %}
+accounts\templates\accounts\signup.html:3: {% block title %}Crear cuenta - {{ site_name }}{% endblock %}
+catalog\templates\catalog\category_detail.html:3: {% block title %}{{ category.name }} - {{ site_name }}{% endblock %}
+catalog\templates\catalog\category_list.html:3: {% block title %}Catálogo - {{ site_name }}{% endblock %}
+catalog\templates\catalog\product_detail.html:4: {% block title %}{{ product.name }} - {{ site_name }}{% endblock %}
+core\context_processors.py:8: Uso en templates: {{ site_name }}, {{ whatsapp_url }}, etc.
+core\context_processors.py:12: "site_name": settings.SITE_NAME,
+familysday\settings.py:152: SITE_NAME = "Almacén de Muebles Family's Day"
+orders\templates\orders\cart.html:3: {% block title %}Tu carrito - {{ site_name }}{% endblock %}
+orders\templates\orders\checkout.html:3: {% block title %}Finalizar compra - {{ site_name }}{% endblock %}
+orders\templates\orders\confirmation.html:3: {% block title %}Pedido confirmado - {{ site_name }}{% endblock %}
+templates\includes\footer.html:4: <h3>{{ site_name }}</h3>
+templates\includes\footer.html:17: <p class="footer__legal">&copy; {{ site_name }}. Todos los derechos reservados.</p>
+templates\includes\navbar.html:5: {{ site_name }}
+templates\base.html:7: <title>{% block title %}{{ site_name }}{% endblock %}</title>
+
+### diff product_detail.html desde e09710a
+diff --git a/catalog/templates/catalog/product_detail.html b/catalog/templates/catalog/product_detail.html
+index cf911f8..b439d64 100644
+--- a/catalog/templates/catalog/product_detail.html
++++ b/catalog/templates/catalog/product_detail.html
+@@ -6,7 +6,7 @@
+ {% block content %}
+ <section class="container section product-detail" data-product-app>
+ 
+-    <!-- GALER├â┬ìA DE IMAGEN (Agrandada y Clickeable) -->
++    <!-- GALER├ìA DE IMAGEN (Agrandada y Clickeable) -->
+     <div class="product-detail__gallery">
+         <img data-product-image
+              src="{{ product.default_color.image.url }}"
+@@ -69,16 +69,16 @@
+     <img id="modalImage" style="max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 0 20px rgba(255,255,255,0.2);">
+ </div>
+ 
+-<!-- SECCI├âÔÇ£N DE PRODUCTOS RELACIONADOS -->
++<!-- SECCI├ôN DE PRODUCTOS RELACIONADOS -->
+ {% if related_products %}
+ <section class="container section related-products" style="margin-top: 4rem; border-top: 1px solid #eee; padding-top: 3rem;">
+-    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">Tambi├â┬®n te puede interesar</h2>
++    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">Tambi├®n te puede interesar</h2>
+     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem;">
+         {% for rel in related_products %}
+         <a href="{{ rel.get_absolute_url }}" style="text-decoration: none; color: inherit; display: block; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+             <div style="height: 200px; overflow: hidden; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+                 {% if rel.default_color %}
+-                    <img src="{{ rel.default_color.image.url }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
++                    <img src="{{ rel.default_color.image.url }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                 {% endif %}
+             </div>
+             <div style="padding: 1.2rem;">
+@@ -92,12 +92,12 @@
+ </section>
+ {% endif %}
+ 
+-<!-- SECCI├âÔÇ£N DE RESE├âÔÇÿAS -->
++<!-- SECCI├ôN DE RESE├æAS -->
+ <section class="container section reviews" style="margin-top: 4rem;">
+     <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A;">
+-        Rese├â┬▒as
++        rese├▒as
+         {% if product.average_rating %}
+-            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 ├ó╦£ÔÇª ({{ product.approved_reviews.count }})</span>
++            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 Ôÿà ({{ product.approved_reviews.count }})</span>
+         {% endif %}
+     </h2>
+ 
+@@ -105,20 +105,20 @@
+         <form method="post" action="{% url 'catalog:add_review' product.slug %}" enctype="multipart/form-data" class="review-form" style="background: #f9f9f9; padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+             {% csrf_token %}
+             <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+-                Calificaci├â┬│n
++                Calificaci├│n
+                 {{ review_form.rating }}
+             </label>
+             <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                 Comentario
+                 {{ review_form.comment }}
+             </label>
+-            <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar rese├â┬▒a</button>
++            <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar rese├▒a</button>
+         </form>
+     {% elif user_has_reviewed %}
+-        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu rese├â┬▒a en este producto. ├é┬íGracias!</p>
++        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu rese├▒a en este producto. Ôÿàacias!</p>
+     {% else %}
+-        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesi├â┬│n</a> o
+-           <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu rese├â┬▒a.</p>
++        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesi├│n</a> o
++           <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu rese├▒a.</p>
+     {% endif %}
+ 
+     <div class="review-list" style="margin-top: 2rem;">
+@@ -137,7 +137,7 @@
+             {% endif %}
+         </article>
+         {% empty %}
+-        <p style="color: #888; font-style: italic;">Este producto todav├â┬¡a no tiene rese├â┬▒as. ├é┬íS├â┬® el primero en comentar!</p>
++        <p style="color: #888; font-style: italic;">Este producto todav├¡a no tiene rese├▒as. Ôÿà┬® el primero en comentar!</p>
+         {% endfor %}
+     </div>
+ </section>
+@@ -183,7 +183,7 @@
+             swatch.addEventListener('click', function() {
+                 const newImage = this.getAttribute('data-color-image');
+                 if (newImage) {
+-                    // Peque├â┬▒o retraso para que el otro script actualice primero la imagen principal
++                    // Peque├▒o retraso para que el otro script actualice primero la imagen principal
+                     setTimeout(() => {
+                         modalImg.src = newImage;
+                     }, 50);
+
+### ARCHIVO: core\context_processors.py
+from django.conf import settings
+
+
+def site_settings(request):
+    """
+    Hace disponibles en cualquier plantilla, sin pasarlos vista por vista,
+    los datos globales del negocio (nombre, whatsapp, redes sociales).
+    Uso en templates: {{ site_name }}, {{ whatsapp_url }}, etc.
+    """
+    whatsapp_message = settings.SITE_WHATSAPP_MESSAGE.replace(" ", "%20")
+    return {
+        "site_name": settings.SITE_NAME,
+        "site_address": settings.SITE_ADDRESS,
+        "site_facebook_url": settings.SITE_FACEBOOK_URL,
+        "site_tiktok_url": settings.SITE_TIKTOK_URL,
+        "whatsapp_url": f"https://wa.me/{settings.SITE_WHATSAPP_NUMBER}?text={whatsapp_message}",
+    }
+
+
+### ARCHIVO: core\views.py
+from django.shortcuts import render
+
+from catalog.models import Banner, Category, Product
+
+
+def home(request):
+    banners = Banner.objects.filter(is_active=True)
+    categories = Category.objects.all()
+    offers = Product.objects.filter(is_active=True, is_on_offer=True)[:8]
+    return render(
+        request,
+        "core/home.html",
+        {"banners": banners, "categories": categories, "offers": offers},
+    )
+
+
+### ARCHIVO: core\urls.py
+from django.urls import path
+
+from . import views
+
+app_name = "core"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+]
+
+
+### ARCHIVO: core\templates\core\home.html
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+{% if banners %}
+<section class="hero-banner">
+    {% for banner in banners %}
+    <a href="{{ banner.link_url|default:'#' }}" class="hero-banner__slide">
+        <img src="{{ banner.image.url }}" alt="{{ banner.title }}">
+        <div class="hero-banner__text">
+            <span class="hero-banner__eyebrow">Oferta</span>
+            <h2>{{ banner.title }}</h2>
+            <p>{{ banner.subtitle }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</section>
+{% endif %}
+
+<section class="container section">
+    <h2 class="section__title">Nuestras categorías</h2>
+    <div class="category-grid">
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="category-card">
+            {% if category.icon %}
+                <img src="{{ category.icon.url }}" alt="{{ category.name }}">
+            {% endif %}
+            <span>{{ category.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if offers %}
+<section class="container section">
+    <h2 class="section__title">En oferta</h2>
+    <div class="product-grid">
+        {% for product in offers %}
+            {% include "catalog/includes/product_card.html" with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+
+### ARCHIVO: accounts\views.py
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.views import LoginView, LogoutView
+from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
+
+from .forms import CustomerSignUpForm
+
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("core:home")
+
+    if request.method == "POST":
+        form = CustomerSignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"Bienvenido, {user.username}. Tu cuenta fue creada.")
+            return redirect("core:home")
+    else:
+        form = CustomerSignUpForm()
+
+    return render(request, "accounts/signup.html", {"form": form})
+
+
+class CustomerLoginView(LoginView):
+    template_name = "accounts/login.html"
+    redirect_authenticated_user = True
+
+
+class CustomerLogoutView(LogoutView):
+    next_page = reverse_lazy("core:home")
+
+
+### ARCHIVO: accounts\forms.py
+from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+
+
+class CustomerSignUpForm(UserCreationForm):
+    """
+    Formulario de registro para CLIENTES del sitio (no confundir con el
+    admin). Reutiliza el modelo de usuario estandar de Django, pero estos
+    usuarios se crean siempre con is_staff=False, is_superuser=False, asi
+    que nunca pueden entrar a /admin/.
+    """
+
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = User
+        fields = ["username", "email", "password1", "password2"]
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.email = self.cleaned_data["email"]
+        user.is_staff = False
+        user.is_superuser = False
+        if commit:
+            user.save()
+        return user
+
+
+### ARCHIVO: accounts\urls.py
+from django.urls import path
+
+from . import views
+
+app_name = "accounts"
+
+urlpatterns = [
+    path("registro/", views.signup, name="signup"),
+    path("entrar/", views.CustomerLoginView.as_view(), name="login"),
+    path("salir/", views.CustomerLogoutView.as_view(), name="logout"),
+]
+
+
+### ARCHIVO: templates\base.html
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <meta name="description" content="Fabricantes de salas, comedores, camas, colchones y armarios en Madrid, Cundinamarca.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    {% include "includes/navbar.html" %}
+
+    <main>
+        {% if messages %}
+            <div class="alerts-container">
+                {% for message in messages %}
+                    <div class="alert alert--{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include "includes/footer.html" %}
+    {% include "includes/whatsapp_button.html" %}
+
+    <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+
+<!-- Fondo de Partículas Premium (tsParticles) -->
+<div id="tsparticles" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/engine@4/tsparticles.engine.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4/tsparticles.slim.bundle.min.js"></script>
+<script>
+    (async () => {
+        await loadSlim(tsParticles);
+        await tsParticles.load({
+            id: "tsparticles",
+            options: {
+                background: { color: "transparent" },
+                fpsLimit: 60,
+                interactivity: {
+                    events: {
+                        onHover: { enable: true, mode: "repulse" },
+                        onClick: { enable: true, mode: "push" }
+                    },
+                    modes: {
+                        repulse: { distance: 100, duration: 0.4 },
+                        push: { quantity: 4 }
+                    }
+                },
+                particles: {
+                    color: { value: ["#1B2A4A", "#f1c40f", "#3498db"] },
+                    links: {
+                        color: "#1B2A4A",
+                        distance: 150,
+                        enable: true,
+                        opacity: 0.2,
+                        width: 1
+                    },
+                    move: {
+                        direction: "none",
+                        enable: true,
+                        outModes: { default: "bounce" },
+                        random: false,
+                        speed: 1,
+                        straight: false
+                    },
+                    number: { density: { enable: true, area: 800 }, value: 40 },
+                    opacity: { value: 0.3 },
+                    shape: { type: "circle" },
+                    size: { value: { min: 1, max: 3 } }
+                },
+                detectRetina: true
+            }
+        });
+    })();
+</script>
+</body>
+</html>
+
+
+### ARCHIVO: templates\includes\navbar.html
+{% load static %}
+<header class="navbar">
+    <div class="navbar__inner container">
+        <a href="{% url 'core:home' %}" class="navbar__brand">
+            {{ site_name }}
+        </a>
+
+        <nav class="navbar__links">
+            <a href="{% url 'catalog:category_list' %}">Catálogo</a>
+            <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+            <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+            {% if user.is_authenticated %}
+                <span class="navbar__user">Hola, {{ user.username }}</span>
+                <form action="{% url 'accounts:logout' %}" method="post" class="navbar__logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="navbar__logout-btn">Salir</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}">Crear cuenta</a>
+            {% endif %}
+        </nav>
+
+        <a href="{% url 'orders:cart_detail' %}" class="navbar__cart" aria-label="Ver carrito">
+            <span class="navbar__cart-icon">🛒</span>
+            <span class="navbar__cart-count">{{ cart_items_count }}</span>
+        </a>
+    </div>
+</header>
+
+
+### ARCHIVO: templates\includes\footer.html
+<footer class="footer">
+    <div class="footer__inner container">
+        <div class="footer__col">
+            <h3>{{ site_name }}</h3>
+            <p>{{ site_address }}</p>
+        </div>
+        <div class="footer__col">
+            <h3>Síguenos</h3>
+            <a href="{{ site_facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+            <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+        </div>
+        <div class="footer__col">
+            <h3>Entregas</h3>
+            <p>Servicio de entregas y acarreos dentro y fuera de Madrid, Cundinamarca.</p>
+        </div>
+    </div>
+    <p class="footer__legal">&copy; {{ site_name }}. Todos los derechos reservados.</p>
+</footer>
+
+
+### ARCHIVO: templates\includes\whatsapp_button.html
+<a href="{{ whatsapp_url }}"
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener"
+   aria-label="Escribenos por WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2m0 1.8c2.19 0 4.25.85 5.8 2.41a8.15 8.15 0 0 1 2.4 5.8c0 4.52-3.68 8.2-8.21 8.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.13 8.13 0 0 1-1.26-4.35c0-4.53 3.69-8.2 8.24-8.2M8.53 6.7c-.17 0-.45.06-.68.32-.24.25-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.87 4.43 3.92 2.19.87 2.64.7 3.11.65.48-.04 1.54-.62 1.75-1.23s.22-1.12.15-1.23c-.06-.1-.24-.16-.5-.28s-1.55-.76-1.79-.85c-.24-.09-.41-.13-.59.13-.17.26-.68.85-.83 1.02-.15.18-.31.2-.57.07-.26-.13-1.1-.4-2.09-1.28-.77-.68-1.29-1.53-1.44-1.79-.15-.26-.02-.4.11-.53.12-.12.26-.31.4-.47.13-.15.17-.26.26-.44.08-.17.04-.33-.02-.46-.06-.13-.59-1.45-.82-1.98-.21-.5-.43-.44-.59-.45z"/>
+    </svg>
+</a>
+
+
+### ARCHIVO: catalog\templates\catalog\includes\product_card.html
+{% load static %}
+<a href="{{ product.get_absolute_url }}" class="product-card">
+    {% if product.default_color %}
+        <img src="{{ product.default_color.image.url }}" alt="{{ product.name }}" class="product-card__img">
+    {% endif %}
+    {% if product.is_on_offer %}
+        <span class="product-card__badge">Oferta</span>
+    {% endif %}
+    <div class="product-card__body">
+        <h3>{{ product.name }}</h3>
+        <div class="product-card__price">
+            {% if product.is_on_offer %}
+                <span class="product-card__price--old">${{ product.price|floatformat:0 }}</span>
+                <span class="product-card__price--offer">${{ product.offer_price|floatformat:0 }}</span>
+            {% else %}
+                <span>${{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+    </div>
+</a>
+
+
+### ARCHIVO: catalog\templates\catalog\product_detail.html
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section product-detail" data-product-app>
+
+    <!-- GALERÍA DE IMAGEN (Agrandada y Clickeable) -->
+    <div class="product-detail__gallery">
+        <img data-product-image
+             src="{{ product.default_color.image.url }}"
+             alt="{{ product.name }} - {{ product.default_color.name }}"
+             class="product-detail__main-img"
+             id="mainProductImage"
+             style="cursor: zoom-in; width: 100%; max-width: 600px; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s ease;">
+    </div>
+
+    <div class="product-detail__info">
+        <p class="product-detail__category" style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: #888;">{{ product.category.name }}</p>
+        <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #1B2A4A;">{{ product.name }}</h1>
+
+        <div class="product-detail__price" style="margin-bottom: 1.5rem;">
+            {% if product.is_on_offer %}
+                <span class="product-detail__price--old" style="text-decoration: line-through; color: #999; font-size: 1.2rem;">${{ product.price|floatformat:0 }}</span>
+                <span class="product-detail__price--offer" style="font-size: 2rem; font-weight: bold; color: #1B2A4A;">${{ product.offer_price|floatformat:0 }}</span>
+            {% else %}
+                <span style="font-size: 2rem; font-weight: bold; color: #1B2A4A;">${{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+
+        <p class="product-detail__description" style="line-height: 1.8; color: #555; margin-bottom: 2rem;">{{ product.description }}</p>
+
+        {% if product.colors.all %}
+        <div class="color-selector" style="margin-bottom: 2rem;">
+            <span class="color-selector__label">Color: <strong data-selected-color-name>{{ product.default_color.name }}</strong></span>
+            <div class="color-selector__swatches" role="radiogroup" aria-label="Selecciona un color" style="margin-top: 10px;">
+                {% for color in product.colors.all %}
+                <button type="button"
+                        class="color-swatch {% if color.is_default %}color-swatch--active{% endif %}"
+                        style="--swatch-color: {{ color.hex_code }}; width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: all 0.2s;"
+                        data-color-id="{{ color.id }}"
+                        data-color-name="{{ color.name }}"
+                        data-color-image="{{ color.image.url }}"
+                        role="radio"
+                        aria-checked="{% if color.is_default %}true{% else %}false{% endif %}"
+                        aria-label="Color {{ color.name }}">
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="add-to-cart-form" style="display: flex; gap: 15px; align-items: flex-end; background: #f9f9f9; padding: 20px; border-radius: 12px;">
+            {% csrf_token %}
+            <input type="hidden" name="color_id" data-selected-color-input value="{{ product.default_color.id }}">
+            <label style="display: flex; flex-direction: column; font-weight: bold; font-size: 0.9rem;">
+                Cantidad
+                <input type="number" name="quantity" value="1" min="1" class="quantity-input" style="margin-top: 5px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; width: 80px;">
+            </label>
+            <button type="submit" class="btn btn--primary" style="padding: 15px 30px; font-size: 1.1rem; border-radius: 8px; font-weight: bold; flex-grow: 1; background-color: #f1c40f; color: #1B2A4A; border: none; cursor: pointer; transition: background 0.3s;">Agregar al carrito</button>
+        </form>
+    </div>
+</section>
+
+<!-- MODAL PARA LA IMAGEN (LIGHTBOX) -->
+<div id="imageModal" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center; cursor: zoom-out;">
+    <span id="closeModal" style="position: absolute; top: 20px; right: 40px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer;">&times;</span>
+    <img id="modalImage" style="max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 0 20px rgba(255,255,255,0.2);">
+</div>
+
+<!-- SECCIÓN DE PRODUCTOS RELACIONADOS -->
+{% if related_products %}
+<section class="container section related-products" style="margin-top: 4rem; border-top: 1px solid #eee; padding-top: 3rem;">
+    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">También te puede interesar</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem;">
+        {% for rel in related_products %}
+        <a href="{{ rel.get_absolute_url }}" style="text-decoration: none; color: inherit; display: block; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+            <div style="height: 200px; overflow: hidden; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+                {% if rel.default_color %}
+                    <img src="{{ rel.default_color.image.url }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                {% endif %}
+            </div>
+            <div style="padding: 1.2rem;">
+                <p style="font-size: 0.8rem; color: #888; text-transform: uppercase; margin-bottom: 0.5rem;">{{ rel.category.name }}</p>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #1B2A4A;">{{ rel.name }}</h3>
+                <p style="font-size: 1.2rem; font-weight: bold; color: #1B2A4A;">${{ rel.current_price|floatformat:0 }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- SECCIÓN DE RESEÑAS -->
+<section class="container section reviews" style="margin-top: 4rem;">
+    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A;">
+        reseñas
+        {% if product.average_rating %}
+            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 ★ ({{ product.approved_reviews.count }})</span>
+        {% endif %}
+    </h2>
+
+    {% if review_form %}
+        <form method="post" action="{% url 'catalog:add_review' product.slug %}" enctype="multipart/form-data" class="review-form" style="background: #f9f9f9; padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+            {% csrf_token %}
+            <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                Calificación
+                {{ review_form.rating }}
+            </label>
+            <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                Comentario
+                {{ review_form.comment }}
+            </label>
+            <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar reseña</button>
+        </form>
+    {% elif user_has_reviewed %}
+        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu reseña en este producto. ★acias!</p>
+    {% else %}
+        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesión</a> o
+           <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu reseña.</p>
+    {% endif %}
+
+    <div class="review-list" style="margin-top: 2rem;">
+        {% for review in product.approved_reviews %}
+        <article class="review-card" style="background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 1rem; border-left: 4px solid #f1c40f;">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <strong style="color: #1B2A4A; font-size: 1.1rem;">{{ review.user.username }}</strong>
+                <span class="review-card__stars" style="color: #f1c40f;">{{ review.stars }}</span>
+                <time style="color: #999; font-size: 0.9rem;">{{ review.created_at|date:"d/m/Y" }}</time>
+            </header>
+            <p style="color: #555; line-height: 1.6;">{{ review.comment }}</p>
+            {% if review.image %}
+                <div style="margin-top: 1rem;">
+                    <img src="{{ review.image.url }}" alt="Imagen de la reseña" style="max-width: 100%; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                </div>
+            {% endif %}
+        </article>
+        {% empty %}
+        <p style="color: #888; font-style: italic;">Este producto todavía no tiene reseñas. ★© el primero en comentar!</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/color-switch.js' %}" defer></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        const mainImg = document.getElementById('mainProductImage');
+        const closeBtn = document.getElementById('closeModal');
+
+        // Abrir modal al hacer clic en la imagen principal
+        mainImg.addEventListener('click', function() {
+            modal.style.display = 'flex';
+            modalImg.src = this.src; // Toma la imagen actual (por si cambiaron el color)
+        });
+
+        // Cerrar modal
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        // Cerrar si se hace clic fuera de la imagen
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Cerrar con la tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key = ***ENMASCARADO***
+                modal.style.display = 'none';
+            }
+        });
+
+        // Actualizar la imagen del modal si el usuario cambia de color
+        const colorSwatches = document.querySelectorAll('.color-swatch');
+        colorSwatches.forEach(swatch => {
+            swatch.addEventListener('click', function() {
+                const newImage = this.getAttribute('data-color-image');
+                if (newImage) {
+                    // Pequeño retraso para que el otro script actualice primero la imagen principal
+                    setTimeout(() => {
+                        modalImg.src = newImage;
+                    }, 50);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+### ARCHIVO: catalog\templates\catalog\category_detail.html
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <header class="category-header">
+        <h1>{{ category.name }}</h1>
+        {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+    </header>
+
+    <div class="product-grid">
+        {% for product in products %}
+            {% include "catalog/includes/product_card.html" with product=product %}
+        {% empty %}
+            <p>Pronto tendremos productos disponibles en esta categoría.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+
+### ARCHIVO: catalog\models.py
+from django.conf import settings
+from django.db import models
+from django.urls import reverse
+from cloudinary.models import CloudinaryField
+
+
+class Category(models.Model):
+    """Categoria de producto: salas, comedores, camas, colchones, armarios..."""
+
+    name = models.CharField("Nombre", max_length=80)
+    slug = models.SlugField("Slug", unique=True)
+    description = models.TextField("Descripcion", blank=True)
+    order = models.PositiveIntegerField("Orden de aparicion", default=0)
+    icon = CloudinaryField("Icono", blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Categoria"
+        verbose_name_plural = "Categorias"
+        ordering = ["order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("catalog:category_detail", args=[self.slug])
+
+
+class Product(models.Model):
+    """Un producto del catalogo (ej: 'Sala modular Bruselas')."""
+
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE, related_name="products", verbose_name="Categoria"
+    )
+    name = models.CharField("Nombre", max_length=140)
+    slug = models.SlugField("Slug", unique=True)
+    description = models.TextField("Descripcion", blank=True)
+    price = models.DecimalField("Precio", max_digits=12, decimal_places=2)
+    is_on_offer = models.BooleanField("En oferta", default=False)
+    offer_price = models.DecimalField(
+        "Precio de oferta", max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    is_active = models.BooleanField("Activo", default=True)
+    created_at = models.DateTimeField("Creado", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Producto"
+        verbose_name_plural = "Productos"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("catalog:product_detail", args=[self.slug])
+
+    @property
+    def current_price(self):
+        if self.is_on_offer and self.offer_price:
+            return self.offer_price
+        return self.price
+
+    @property
+    def default_color(self):
+        return self.colors.filter(is_default=True).first() or self.colors.first()
+
+    @property
+    def average_rating(self):
+        approved = self.reviews.filter(is_approved=True)
+        if not approved:
+            return None
+        return round(sum(r.rating for r in approved) / approved.count(), 1)
+
+    @property
+    def approved_reviews(self):
+        return self.reviews.filter(is_approved=True)
+
+
+class ProductColor(models.Model):
+    """
+    Cada color disponible de un producto, con su propia imagen.
+    Al seleccionar el color en la ficha de producto, el JS cambia la
+    imagen mostrada por la de este registro (ver static/js/color-switch.js).
+    """
+
+    product = models.ForeignKey(Product, on_delete= ***ENMASCARADO***
+    name = models.CharField("Nombre del color", max_length=50)
+    hex_code = models.CharField(
+        "Codigo hex (para el swatch)", max_length=7, help_text="Ej: #1B2A4A"
+    )
+    image = CloudinaryField("Imagen", folder="familysday/productos")
+    is_default = models.BooleanField("Color por defecto", default=False)
+    order = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        verbose_name = "Color de producto"
+        verbose_name_plural = "Colores de producto"
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.product.name} - {self.name}"
+
+
+class ProductGalleryImage(models.Model):
+    """Imagenes adicionales de un color especifico (galeria secundaria)."""
+
+    color = models.ForeignKey(ProductColor, on_delete= ***ENMASCARADO***
+    image = CloudinaryField("Imagen", folder="familysday/galeria")
+    order = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"Galeria de {self.color}"
+
+
+class Banner(models.Model):
+    """Banner de oferta llamativo mostrado en el home."""
+
+    title = models.CharField("Titulo", max_length=120)
+    subtitle = models.CharField("Subtitulo", max_length=200, blank=True)
+    image = CloudinaryField("Imagen", folder="familysday/banners")
+    link_url = models.CharField("Enlace al hacer click", max_length=200, blank=True)
+    is_active = models.BooleanField("Activo", default=True)
+    order = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        verbose_name = "Banner"
+        verbose_name_plural = "Banners"
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.title
+
+
+class Review(models.Model):
+    """
+    Comentario/resena de un cliente sobre un producto, con calificacion
+    de 1 a 5 estrellas. Solo usuarios autenticados (clientes registrados
+    via la app accounts) pueden dejar una resena, y solo una por producto.
+    """
+
+    RATING_CHOICES = [(i, f"{i} estrella{'s' if i != 1 else ''}") for i in range(1, 6)]
+
+    product = models.ForeignKey(Product, on_delete= ***ENMASCARADO***
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="product_reviews"
+    )
+    rating = models.PositiveSmallIntegerField("Calificacion", choices=RATING_CHOICES, default=5)
+    comment = models.TextField("Comentario")
+    image = models.ImageField(upload_to='reviews/', blank=True, null=True, verbose_name='Imagen de la reseña')
+    created_at = models.DateTimeField("Fecha", auto_now_add=True)
+    is_approved = models.BooleanField(
+        "Aprobado",
+        default=True,
+        help_text="Desmarca para ocultar un comentario del sitio publico sin borrarlo.",
+    )
+
+    class Meta:
+        verbose_name = "Reseña"
+        verbose_name_plural = "Reseñas"
+        ordering = ["-created_at"]
+        unique_together = ("product", "user")
+
+    def __str__(self):
+        return f"Reseña de {self.user.username} en {self.product.name}"
+
+    @property
+    def stars(self):
+        return "⭐" * self.rating
+
+
+### ARCHIVO: catalog\views.py
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .forms import ReviewForm
+from .models import Category, Product
+
+
+def category_list(request):
+    """Listado de todas las categorias (usado tambien en el menu de navegacion)."""
+    categories = Category.objects.all()
+    return render(request, "catalog/category_list.html", {"categories": categories})
+
+
+def category_detail(request, slug):
+    """Landing page por categoria: muestra todos los productos activos de esa categoria."""
+    category = get_object_or_404(Category, slug=slug)
+    products = category.products.filter(is_active=True).prefetch_related("colors")
+    return render(
+        request,
+        "catalog/category_detail.html",
+        {"category": category, "products": products},
+    )
+
+
+def product_detail(request, slug):
+    """
+    Ficha de producto. Trae todos los colores con sus imagenes; el cambio de
+    imagen al seleccionar color se resuelve en el navegador con JS
+    (static/js/color-switch.js), sin recargar la pagina. Tambien muestra
+    las resenas aprobadas y el formulario para dejar una nueva (si el
+    cliente esta logueado y aun no ha comentado este producto).
+    """
+    product = get_object_or_404(
+        Product.objects.prefetch_related("colors__gallery", "reviews__user"), slug=slug, is_active=True
+    )
+
+    user_has_reviewed = (
+        request.user.is_authenticated
+        and product.reviews.filter(user=request.user).exists()
+    )
+    review_form = ReviewForm() if request.user.is_authenticated and not user_has_reviewed else None
+
+    # NUEVO: Traer productos relacionados (misma categoría, excluyendo el actual)
+    related_products = Product.objects.filter(
+        category=product.category,
+        is_active=True
+    ).exclude(id=product.id).prefetch_related("colors")[:4]
+
+    return render(
+        request,
+        "catalog/product_detail.html",
+        {
+            "product": product,
+            "review_form": review_form,
+            "user_has_reviewed": user_has_reviewed,
+            "related_products": related_products, # <-- Enviamos los relacionados
+        },
+    )
+
+
+@login_required
+@require_POST
+def add_review(request, slug):
+    """Guarda la resena de un cliente logueado. Un cliente solo puede resenar una vez por producto."""
+    product = get_object_or_404(Product, slug=slug, is_active=True)
+
+    if product.reviews.filter(user=request.user).exists():
+        messages.info(request, "Ya dejaste una reseña en este producto.")
+        return redirect("catalog:product_detail", slug=slug)
+
+    form = ReviewForm(request.POST, request.FILES)
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.product = product
+        review.user = request.user
+        review.save()
+        messages.success(request, "¡Gracias por tu reseña!")
+    else:
+        messages.error(request, "No se pudo guardar la reseña, revisa los datos.")
+
+    return redirect("catalog:product_detail", slug=slug)
+
+### ARCHIVO: catalog\forms.py
+from django import forms
+from .models import Review
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ['rating', 'comment', 'image']
+        widgets = {
+            'rating': forms.Select(attrs={'class': 'form-select'}),
+            'comment': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'image': forms.FileInput(attrs={'class': 'form-control'}),
+        }
+
+### ARCHIVO: orders\views.py
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from catalog.models import Product, ProductColor
+from payments import wompi
+
+from .cart import Cart
+from .models import Order, OrderItem
+
+
+@require_POST
+def add_to_cart(request, product_id):
+    product = get_object_or_404(Product, id=product_id, is_active=True)
+    color_id = request.POST.get("color_id")
+    color = ProductColor.objects.filter(id=color_id).first() if color_id else None
+    quantity = int(request.POST.get("quantity", 1))
+
+    cart = Cart(request)
+    cart.add(product=product, color=color, quantity=quantity)
+    messages.success(request, f"{product.name} se agrego al carrito.")
+    return redirect("orders:cart_detail")
+
+
+@require_POST
+def remove_from_cart(request, key): ***ENMASCARADO***
+    cart = Cart(request)
+    cart.remove(key)
+    return redirect("orders:cart_detail")
+
+
+def cart_detail(request):
+    cart = Cart(request)
+    return render(request, "orders/cart.html", {"cart": cart})
+
+
+@login_required
+def checkout(request):
+    """
+    Solo clientes con cuenta pueden completar una compra. Si no ha iniciado
+    sesion, @login_required lo manda a accounts:login con ?next= de vuelta
+    aqui mismo, y despues de loguearse regresa directo a terminar su compra.
+    """
+    cart = Cart(request)
+    if len(cart) == 0:
+        messages.info(request, "Tu carrito esta vacio.")
+        return redirect("catalog:category_list")
+
+    if request.method == "POST":
+        order = Order.objects.create(
+            user=request.user,
+            customer_name=request.POST.get("customer_name") or request.user.get_full_name() or request.user.username,
+            customer_phone=request.POST["customer_phone"],
+            customer_email=request.POST.get("customer_email") or request.user.email,
+            address=request.POST["address"],
+            payment_method=request.POST["payment_method"],
+            total=cart.get_total(),
+        )
+        for item in cart:
+            OrderItem.objects.create(
+                order=order,
+                product=item["product"],
+                color=item["color"],
+                quantity=item["quantity"],
+                unit_price=item["unit_price"],
+            )
+
+        if order.payment_method == "WOMPI":
+            checkout_url = wompi.build_checkout_url(order)
+            cart.clear()
+            return redirect(checkout_url)
+
+        # Sistecredito / Addi: se maneja como solicitud manual de credito,
+        # el asesor comercial contacta al cliente (ver payments/sistecredito.py).
+        cart.clear()
+        return redirect("orders:order_confirmation", order_id=order.id)
+
+    return render(request, "orders/checkout.html", {"cart": cart})
+
+
+def order_confirmation(request, order_id):
+    order = get_object_or_404(Order, id=order_id)
+    return render(request, "orders/confirmation.html", {"order": order})
+
+
+### ARCHIVO: orders\cart.py
+"""
+Carrito de compras simple guardado en la sesion del navegador.
+Se mantiene separado de views.py a proposito: esta clase es la unica
+responsable de la logica del carrito (agregar, quitar, calcular totales),
+las vistas solo la invocan.
+"""
+
+from decimal import Decimal
+
+from catalog.models import Product, ProductColor
+
+SESSION_KEY = ***ENMASCARADO***
+
+
+class Cart:
+    def __init__(self, request):
+        self.session = request.session
+        cart = self.session.get(SESSION_KEY)
+        if cart is None:
+            cart = self.session[SESSION_KEY] = ***ENMASCARADO***
+        self.cart = cart
+
+    def add(self, product: Product, color: ProductColor = None, quantity: int = 1):
+        key = ***ENMASCARADO***
+        if key in self.cart: ***ENMASCARADO***
+            self.cart[key]["quantity"] += ***ENMASCARADO***
+        else:
+            self.cart[key] = ***ENMASCARADO***
+                "product_id": product.id,
+                "color_id": color.id if color else None,
+                "quantity": quantity,
+                "unit_price": str(product.current_price),
+            }
+        self.save()
+
+    def remove(self, key: ***ENMASCARADO***
+        if key in self.cart: ***ENMASCARADO***
+            del self.cart[key]
+            self.save()
+
+    def save(self):
+        self.session[SESSION_KEY] = ***ENMASCARADO***
+        self.session.modified = True
+
+    def clear(self):
+        self.session[SESSION_KEY] = ***ENMASCARADO***
+        self.session.modified = True
+
+    def __iter__(self):
+        product_ids = [item["product_id"] for item in self.cart.values()]
+        products = Product.objects.filter(id__in=product_ids).in_bulk()
+        color_ids = [item["color_id"] for item in self.cart.values() if item["color_id"]]
+        colors = ProductColor.objects.filter(id__in=color_ids).in_bulk()
+
+        for key, item in self.cart.items(): ***ENMASCARADO***
+            data = item.copy()
+            data["key"] = ***ENMASCARADO***
+            data["product"] = products.get(item["product_id"])
+            data["color"] = colors.get(item["color_id"]) if item["color_id"] else None
+            data["unit_price"] = Decimal(item["unit_price"])
+            data["subtotal"] = data["unit_price"] * item["quantity"]
+            yield data
+
+    def __len__(self):
+        return sum(item["quantity"] for item in self.cart.values())
+
+    def get_total(self) -> Decimal:
+        return sum((Decimal(item["unit_price"]) * item["quantity"] for item in self.cart.values()), Decimal("0"))
+
+
+### ARCHIVO: orders\models.py
+from django.conf import settings
+from django.db import models
+
+from catalog.models import Product, ProductColor
+
+
+class Order(models.Model):
+    STATUS_PENDING = "PENDING"
+    STATUS_PAID = "PAID"
+    STATUS_FAILED = "FAILED"
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "Pendiente"),
+        (STATUS_PAID, "Pagado"),
+        (STATUS_FAILED, "Fallido"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+        verbose_name="Cliente registrado",
+    )
+    customer_name = models.CharField("Nombre del cliente", max_length=150)
+    customer_phone = models.CharField("Telefono", max_length=20)
+    customer_email = models.EmailField("Correo", blank=True)
+    address = models.CharField("Direccion de entrega", max_length=250)
+    payment_method = models.CharField(
+        "Metodo de pago",
+        max_length=20,
+        choices=[("WOMPI", "Wompi"), ("SISTECREDITO", "Sistecredito"), ("ADDI", "Addi")],
+    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    wompi_transaction_id = models.CharField(max_length=100, blank=True)
+    total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Pedido"
+        verbose_name_plural = "Pedidos"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Pedido #{self.pk} - {self.customer_name}"
+
+    def recalculate_total(self):
+        self.total = sum(item.subtotal for item in self.items.all())
+        self.save(update_fields=["total"])
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete= ***ENMASCARADO***
+    product = models.ForeignKey(Product, on_delete= ***ENMASCARADO***
+    color = models.ForeignKey(ProductColor, on_delete= ***ENMASCARADO***
+    quantity = models.PositiveIntegerField(default=1)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+
+    @property
+    def subtotal(self):
+        return self.unit_price * self.quantity
+
+    def __str__(self):
+        return f"{self.quantity} x {self.product.name}"
+
+
+### ARCHIVO: orders\templates\orders\cart.html
+{% extends "base.html" %}
+
+{% block title %}Tu carrito - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1 class="section__title">Tu carrito</h1>
+
+    {% if cart|length == 0 %}
+        <p>Tu carrito está vacío. <a href="{% url 'catalog:category_list' %}">Ver catálogo</a></p>
+    {% else %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Color</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.color.name|default:"-" }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.subtotal|floatformat:0 }}</td>
+                    <td>
+                        <form action="{% url 'orders:remove_from_cart' item.key %}" method= ***ENMASCARADO***
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn--text">Quitar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="cart-summary">
+            <p>Total: <strong>${{ cart.get_total|floatformat:0 }}</strong></p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'orders:checkout' %}" class="btn btn--primary">Continuar a pago</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="btn btn--primary">Iniciar sesión para pagar</a>
+                <p class="cart-summary__hint">Necesitas una cuenta para completar la compra. <a href="{% url 'accounts:signup' %}">Crear cuenta</a></p>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+
+### ARCHIVO: orders\templates\orders\checkout.html
+{% extends "base.html" %}
+
+{% block title %}Finalizar compra - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+    <h1 class="section__title">Finalizar compra</h1>
+    <p class="checkout-form__session">Comprando como <strong>{{ user.username }}</strong></p>
+
+    <form method="post" class="checkout-form">
+        {% csrf_token %}
+
+        <label>
+            Nombre completo
+            <input type="text" name="customer_name" value="{{ user.get_full_name|default:user.username }}" required>
+        </label>
+
+        <label>
+            Teléfono
+            <input type="tel" name="customer_phone" required>
+        </label>
+
+        <label>
+            Correo
+            <input type="email" name="customer_email" value="{{ user.email }}">
+        </label>
+
+        <label>
+            Dirección de entrega
+            <input type="text" name="address" required>
+        </label>
+
+        <fieldset class="payment-methods">
+            <legend>Método de pago</legend>
+            <label><input type="radio" name="payment_method" value="WOMPI" required> Wompi (tarjeta / PSE)</label>
+            <label><input type="radio" name="payment_method" value="SISTECREDITO"> Sistecrédito</label>
+            <label><input type="radio" name="payment_method" value="ADDI"> Addi</label>
+        </fieldset>
+
+        <p>Total a pagar: <strong>${{ cart.get_total|floatformat:0 }}</strong></p>
+
+        <button type="submit" class="btn btn--primary">Confirmar pedido</button>
+    </form>
+</section>
+{% endblock %}
+
+
+### ARCHIVO: orders\templates\orders\confirmation.html
+{% extends "base.html" %}
+
+{% block title %}Pedido confirmado - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section confirmation">
+    <h1>¡Gracias, {{ order.customer_name }}!</h1>
+    <p>Tu pedido <strong>#{{ order.id }}</strong> fue registrado correctamente.</p>
+
+    {% if order.payment_method == "SISTECREDITO" or order.payment_method == "ADDI" %}
+        <p>Uno de nuestros asesores comerciales se pondrá en contacto contigo al
+           <strong>{{ order.customer_phone }}</strong> para gestionar tu solicitud de crédito.</p>
+    {% endif %}
+
+    <a href="{{ whatsapp_url }}" class="btn btn--primary" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    <a href="{% url 'catalog:category_list' %}" class="btn btn--text">Seguir comprando</a>
+</section>
+{% endblock %}
+
+
+### ARCHIVO: payments\wompi.py
+"""
+Integracion con Wompi.
+
+Wompi funciona con un "widget" de checkout hospedado por ellos: se le
+arma una URL/firma con los datos de la transaccion y el cliente paga en su
+plataforma, luego Wompi redirige de vuelta al sitio. Aqui se arma esa
+URL de checkout; la confirmacion real del pago se recibe via webhook
+(ver events_webhook en views_webhooks.py) porque nunca se debe confiar
+solo en la redireccion del navegador para marcar un pedido como pagado.
+
+Documentacion oficial: https://docs.wompi.co/
+"""
+
+import hashlib
+from urllib.parse import urlencode
+
+from django.conf import settings
+
+
+def _build_integrity_signature(reference: ***ENMASCARADO***
+    raw = f"{reference}{amount_in_cents}{currency}{settings.WOMPI_EVENTS_SECRET}"
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def build_checkout_url(order) -> str:
+    amount_in_cents = int(order.total * 100)
+    currency = "COP"
+    reference = f"familysday-{order.id}"
+
+    params = {
+        "public-key": ***ENMASCARADO***
+        "currency": currency,
+        "amount-in-cents": amount_in_cents,
+        "reference": reference,
+        "signature:integrity": ***ENMASCARADO***
+        "redirect-url": f"https://{settings.ALLOWED_HOSTS[0]}/carrito/confirmacion/{order.id}/",
+    }
+
+    base = "https://checkout.wompi.co/p/"
+    return f"{base}?{urlencode(params)}"
+
+
+def verify_webhook_signature(payload: dict, received_signature: str) -> bool:
+    """
+    Verifica que el webhook realmente venga de Wompi antes de marcar un
+    pedido como pagado. Implementar segun el algoritmo de checksum que
+    Wompi documenta para eventos (usa WOMPI_EVENTS_SECRET).
+    """
+    # TODO: implementar la validacion exacta del checksum de eventos de
+    # Wompi cuando se tengan las credenciales reales de produccion.
+    raise NotImplementedError(
+        "Configura la verificacion de firma de eventos con las credenciales "
+        "reales de Wompi antes de ir a produccion."
+    )
+
+
+### ARCHIVO: payments\sistecredito.py
+"""
+Integracion con Sistecredito (credito de consumo para muebles).
+
+A diferencia de Wompi, Sistecredito normalmente no es un pago inmediato:
+el cliente hace una solicitud de credito que un asesor comercial debe
+gestionar. Este modulo deja el punto de extension listo para cuando se
+tengan las credenciales/API reales del convenio comercial.
+"""
+
+from django.conf import settings
+
+
+def submit_credit_request(order) -> dict:
+    """
+    Punto de extension: aqui se llamaria a la API de Sistecredito con los
+    datos del cliente y el pedido. Mientras no se tenga el convenio y las
+    credenciales reales, el pedido queda en estado pendiente y el equipo
+    comercial (Daniel Mendez / Eliana Ayala) contacta al cliente
+    manualmente para tramitar el credito.
+    """
+    if not settings.SISTECREDITO_API_KEY: ***ENMASCARADO***
+        return {"status": "manual_followup_required", "order_id": order.id}
+
+    # TODO: reemplazar por la llamada real a la API de Sistecredito
+    # cuando se tenga el convenio comercial firmado y las credenciales.
+    raise NotImplementedError("Integracion real de Sistecredito pendiente de credenciales.")
+
+
+### ARCHIVO: familysday\settings.py
+"""
+Configuracion del proyecto Family's Day Madrid.
+
+Todas las claves y datos sensibles se leen de variables de entorno
+(nunca se escriben directamente aqui). En local se cargan desde un
+archivo .env (ver .env.example); en Render se configuran como
+"Environment Variables" en el dashboard del servicio.
+"""
+
+import os
+from pathlib import Path
+
+import dj_database_url
+from dotenv import load_dotenv
+
+load_dotenv()
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# --------------------------------------------------------------------------
+# Seguridad
+# --------------------------------------------------------------------------
+SECRET_KEY = ***ENMASCARADO***
+
+DEBUG = os.environ.get("DJANGO_DEBUG", "False") == "True"
+
+ALLOWED_HOSTS = os.environ.get(
+    "DJANGO_ALLOWED_HOSTS",
+    "localhost,127.0.0.1"
+).split(",")
+
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1")]
+
+# --------------------------------------------------------------------------
+# Aplicaciones instaladas
+# --------------------------------------------------------------------------
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+
+    # Terceros
+    "cloudinary",
+    "cloudinary_storage",
+
+    # Apps propias del proyecto (cada una es un modulo MVC independiente)
+    "core",
+    "catalog",
+    "orders",
+    "accounts",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "familysday.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        # Plantillas globales del sitio (base.html, navbar, footer) viven en
+        # /templates. Cada app ademas tiene sus propias plantillas en
+        # <app>/templates/<app>/ siguiendo la convencion de Django.
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "orders.context_processors.cart_summary",
+                "core.context_processors.site_settings",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "familysday.wsgi.application"
+
+# --------------------------------------------------------------------------
+# Base de datos
+# --------------------------------------------------------------------------
+DATABASES = {
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
+}
+
+# --------------------------------------------------------------------------
+# Validacion de contrasenas
+# --------------------------------------------------------------------------
+AUTH_PASSWORD_VALIDATORS = ***ENMASCARADO***
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# --------------------------------------------------------------------------
+# Internacionalizacion
+# --------------------------------------------------------------------------
+LANGUAGE_CODE = "es-co"
+TIME_ZONE = "America/Bogota"
+USE_I18N = True
+USE_TZ = True
+
+# --------------------------------------------------------------------------
+# Archivos estaticos (CSS, JS) - servidos con whitenoise en produccion
+# --------------------------------------------------------------------------
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+# --------------------------------------------------------------------------
+# Archivos de media (imagenes de productos) -> Cloudinary
+# --------------------------------------------------------------------------
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": ***ENMASCARADO***
+    "API_KEY": ***ENMASCARADO***
+    "API_SECRET": ***ENMASCARADO***
+}
+DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+MEDIA_URL = "/media/"
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "core:home"
+LOGOUT_REDIRECT_URL = "core:home"
+
+# --------------------------------------------------------------------------
+# Datos propios del negocio (usados en context_processor core.site_settings)
+# --------------------------------------------------------------------------
+SITE_NAME = "Almacén de Muebles Family's Day"
+SITE_WHATSAPP_NUMBER = os.environ.get("SITE_WHATSAPP_NUMBER", "573203407607")
+SITE_WHATSAPP_MESSAGE = "Hola, quiero mas informacion sobre sus muebles"
+SITE_FACEBOOK_URL = "https://www.facebook.com/100086029354679"
+SITE_TIKTOK_URL = "https://www.tiktok.com/@familysdaymadrid"
+SITE_ADDRESS = "Cra 21 # 6-65, Barrio Sosiego, Madrid, Cundinamarca"
+
+# --------------------------------------------------------------------------
+# Pasarelas de pago (claves reales SIEMPRE por variable de entorno)
+# --------------------------------------------------------------------------
+WOMPI_PUBLIC_KEY = ***ENMASCARADO***
+WOMPI_PRIVATE_KEY = ***ENMASCARADO***
+WOMPI_EVENTS_SECRET = ***ENMASCARADO***
+WOMPI_SANDBOX = os.environ.get("WOMPI_SANDBOX", "True") == "True"
+
+SISTECREDITO_API_KEY = ***ENMASCARADO***
+SISTECREDITO_BASE_URL = os.environ.get("SISTECREDITO_BASE_URL", "")
+
+# --------------------------------------------------------------------------
+# Seguridad adicional en produccion
+# --------------------------------------------------------------------------
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 7
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
+
+
+### ARCHIVO: familysday\urls.py
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("", include("core.urls")),
+    path("catalogo/", include("catalog.urls")),
+    path("carrito/", include("orders.urls")),
+    path("cuenta/", include("accounts.urls")),
+]
+
+
+### ARCHIVO: build.sh
+#!/usr/bin/env bash
+# Script de build que Render ejecuta antes de arrancar el servicio.
+set -o errexit
+
+pip install -r requirements.txt
+
+python manage.py collectstatic --no-input
+python manage.py migrate
+
+# Crea el superusuario del admin si no existe todavia, usando variables de
+# entorno (DJANGO_SUPERUSER_USERNAME / DJANGO_SUPERUSER_PASSWORD /
+# DJANGO_SUPERUSER_EMAIL). Usa el ORM de Django, que genera el hash de la
+# contrasena correctamente (pbkdf2_sha256) - nunca se guarda en texto plano.
+python manage.py shell -c "
+import os
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+username = os.environ.get('DJANGO_SUPERUSER_USERNAME')
+password = ***ENMASCARADO***
+email = os.environ.get('DJANGO_SUPERUSER_EMAIL', '')
+
+if username and password: ***ENMASCARADO***
+    if User.objects.filter(username=username).exists():
+        print(f'El superusuario {username} ya existe, no se modifica.')
+    else:
+        User.objects.create_superuser(username=username, email=email, password= ***ENMASCARADO***
+        print(f'Superusuario {username} creado correctamente.')
+else:
+    print('DJANGO_SUPERUSER_USERNAME o DJANGO_SUPERUSER_PASSWORD no estan definidas, se omite.')
+"
+
+
+### ARCHIVO: requirements.txt
+Django==5.0.6
+gunicorn==22.0.0
+whitenoise==6.6.0
+dj-database-url==2.2.0
+psycopg2-binary==2.9.9
+python-dotenv==1.0.1
+cloudinary==1.40.0
+django-cloudinary-storage==0.3.0
+Pillow==10.3.0
+
+
+### ARCHIVO: render.yaml
+services:
+  - type: web
+    name: familysday-madrid
+    env: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn familysday.wsgi:application"
+    envVars:
+      - key: ***ENMASCARADO***
+        generateValue: true
+      - key: ***ENMASCARADO***
+        value: ***ENMASCARADO***
+      - key: ***ENMASCARADO***
+        value: ***ENMASCARADO***
+      - key: ***ENMASCARADO***
+        value: ***ENMASCARADO***
+      - key: ***ENMASCARADO***
+        sync: false
+      - key: ***ENMASCARADO***
+        sync: false
+      - key: ***ENMASCARADO***
+        sync: false
+      - key: ***ENMASCARADO***
+        sync: false
+      - key: ***ENMASCARADO***
+        sync: false
+      - key: ***ENMASCARADO***
+        sync: false
+      - key: ***ENMASCARADO***
+        sync: false
+      - key: ***ENMASCARADO***
+        sync: false
+
+databases:
+  - name: familysday-db
+    plan: free
+
+
+### ARCHIVO: static\css\main.css (primeras 250 lineas)
+/* ==========================================================================
+   Family's Day Madrid - hoja de estilos principal
+   Paleta basada en la identidad real del negocio (tarjeta / redes):
+   azul oscuro, amarillo, blanco.
+   ========================================================================== */
+
+:root {
+    --color-navy: #10254B;
+    --color-navy-light: #1D3A6E;
+    --color-gold: #F2B705;
+    --color-gold-dark: #C99404;
+    --color-cream: #FBF7EF;
+    --color-white: #FFFFFF;
+    --color-ink: #1A1A1A;
+    --color-muted: #6B7280;
+    --color-success: #1E7E34;
+    --color-error: #B3261E;
+
+    --font-display: "Fraunces", serif;
+    --font-body: "Inter", sans-serif;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --shadow-card: 0 8px 24px rgba(16, 37, 75, 0.10);
+    --max-width: 1180px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background: var(--color-cream);
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    color: var(--color-navy);
+    margin: 0 0 0.5em;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.section { padding: 48px 20px; }
+.section__title { font-size: 1.8rem; margin-bottom: 24px; }
+
+/* --- Navbar --- */
+.navbar { background: var(--color-navy); color: var(--color-white); }
+.navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+}
+.navbar__brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--color-white);
+}
+.navbar__links { display: flex; gap: 24px; }
+.navbar__links a { color: var(--color-white); opacity: 0.85; }
+.navbar__links a:hover { opacity: 1; color: var(--color-gold); }
+.navbar__cart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: var(--color-white);
+    font-size: 1.4rem;
+}
+.navbar__cart-count {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    background: var(--color-gold);
+    color: var(--color-navy);
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 999px;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+}
+
+/* --- Alertas --- */
+.alerts-container { max-width: var(--max-width); margin: 16px auto 0; padding: 0 20px; }
+.alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+.alert--success { background: #E4F5E9; color: var(--color-success); }
+.alert--info { background: #E8EEF7; color: var(--color-navy); }
+.alert--error { background: #FBEAEA; color: var(--color-error); }
+
+/* --- Hero / banner de oferta --- */
+.hero-banner__slide {
+    position: relative;
+    display: block;
+    color: var(--color-white);
+}
+.hero-banner__slide img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+}
+.hero-banner__text {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 32px 40px;
+    background: linear-gradient(0deg, rgba(16,37,75,0.85) 0%, rgba(16,37,75,0) 100%);
+    width: 100%;
+}
+.hero-banner__eyebrow {
+    display: inline-block;
+    background: var(--color-gold);
+    color: var(--color-navy);
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+.hero-banner__text h2 { color: var(--color-white); font-size: 2rem; }
+
+/* --- Categorías --- */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+}
+.category-card {
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--color-navy);
+    transition: transform 0.15s ease;
+}
+.category-card:hover { transform: translateY(-3px); }
+.category-card img { width: 48px; height: 48px; object-fit: contain; }
+
+/* --- Grid de productos --- */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+.product-card {
+    position: relative;
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: block;
+}
+.product-card__img { width: 100%; height: 200px; object-fit: cover; }
+.product-card__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--color-gold);
+    color: var(--color-navy);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 999px;
+}
+.product-card__body { padding: 14px 16px; }
+.product-card__body h3 { font-size: 1rem; margin-bottom: 6px; }
+.product-card__price--old { text-decoration: line-through; color: var(--color-muted); margin-right: 8px; font-size: 0.85rem; }
+.product-card__price--offer { color: var(--color-error); font-weight: 700; }
+
+/* --- Ficha de producto --- */
+.product-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+.product-detail__main-img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    transition: opacity 0.2s ease;
+}
+.product-detail__main-img.is-swapping { opacity: 0; }
+.product-detail__category { color: var(--color-muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; }
+.product-detail__price { font-size: 1.6rem; font-weight: 700; color: var(--color-navy); margin: 8px 0 16px; }
+.product-detail__price--old { text-decoration: line-through; color: var(--color-muted); font-size: 1rem; margin-right: 10px; }
+.product-detail__price--offer { color: var(--color-error); }
+
+.color-selector { margin: 24px 0; }
+.color-selector__label { display: block; margin-bottom: 10px; font-size: 0.9rem; }
+.color-selector__swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.color-swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--swatch-color);
+    border: 2px solid var(--color-white);
+    box-shadow: 0 0 0 1px #D9D9D9;
+    cursor: pointer;
+    padding: 0;
+}
+.color-swatch--active,
+.color-swatch:hover {
+    box-shadow: 0 0 0 2px var(--color-navy);
+}
+
+.add-to-cart-form { display: flex; align-items: flex-end; gap: 16px; margin-top: 24px; }
+.add-to-cart-form label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 4px; }
+.quantity-input { width: 70px; padding: 8px; border-radius: var(--radius-sm); border: 1px solid #D9D9D9; }
+
+/* --- Botones --- */
+.btn {
+    display: inline-block;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 22px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+}
+.btn--primary { background: var(--color-gold); color: var(--color-navy); }

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Mis pedidos - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section" style="max-width:900px;">
+    <h1 class="section-title title-rgb text-center mb-5">Mis pedidos</h1>
+    {% for pedido in pedidos %}
+    <article class="panel p-4 mb-3">
+        <header class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+            <div><strong>Pedido #{{ pedido.id }}</strong> <span class="text-muted small">· {{ pedido.created_at|date:"d/m/Y" }}</span></div>
+            <div><span class="chip">{{ pedido.get_status_display }}</span> <strong class="ms-2">{{ pedido.total|cop }}</strong></div>
+        </header>
+        <ul class="list-unstyled mb-0">
+            {% for item in pedido.items.all %}
+            <li class="d-flex align-items-center gap-3 py-2" style="border-top:1px solid var(--line);">
+                {% if item.color %}<img class="cart-thumb" src="{{ item.color.image|cdn:'w_160' }}" alt="" loading="lazy">{% endif %}
+                <span class="flex-grow-1 small">{{ item.quantity }} × <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>{% if item.color or item.medida_nombre %}<br><span class="text-muted">{{ item.color.name }}{% if item.color and item.medida_nombre %} · {% endif %}{{ item.medida_nombre }}</span>{% endif %}</span>
+                <span class="fw-semibold text-nowrap">{{ item.subtotal|cop }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </article>
+    {% empty %}
+    <div class="text-center py-5">
+        <p class="text-muted">Aún no tienes pedidos.</p>
+        <a href="{% url 'catalog:category_list' %}" class="btn btn-accent rounded-pill px-5">Ver catálogo</a>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

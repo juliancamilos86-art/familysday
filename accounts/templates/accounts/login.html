@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Iniciar sesión - {{ site_name }}{% endblock %}
 
@@ -6,7 +7,7 @@
 <section class="auth-wrap">
     <div class="auth-card" data-mode="login">
         <h1 class="auth-title">Iniciar sesión</h1>
-        <p class="auth-subtitle">Accede a tu cuenta para ver tus pedidos y finalizar tus compras.</p>
+        <p class="auth-subtitle">Accede a tu cuenta para ver tus pedidos y finalizar la compra de tus muebles.</p>
         <form method="post" novalidate>
             {% csrf_token %}
             {% if form.non_field_errors %}
@@ -25,35 +26,7 @@
         <p class="auth-switch">¿No tienes cuenta? <a href="{% url 'accounts:signup' %}">Regístrate aquí</a></p>
     </div>
 </section>
-<script>
-(function () {
-    var map = { username: 'username', email: 'email' };
-    document.querySelectorAll('.auth-card input').forEach(function (el) {
-        if (el.type === 'hidden') { return; }
-        var n = el.name;
-        if (map[n]) { el.setAttribute('autocomplete', map[n]); }
-        if (el.type === 'password') {
-            var isLogin = document.querySelector('.auth-card[data-mode="login"]') !== null;
-            el.setAttribute('autocomplete', (isLogin || n !== 'password1' && n !== 'password2') && isLogin ? 'current-password' : 'new-password');
-            var wrap = document.createElement('div');
-            wrap.className = 'auth-pass';
-            el.parentNode.insertBefore(wrap, el);
-            wrap.appendChild(el);
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'auth-pass__toggle';
-            btn.textContent = 'Mostrar';
-            btn.setAttribute('aria-label', 'Mostrar u ocultar contraseña');
-            btn.addEventListener('click', function () {
-                var show = el.type === 'password';
-                el.type = show ? 'text' : 'password';
-                btn.textContent = show ? 'Ocultar' : 'Mostrar';
-            });
-            wrap.appendChild(btn);
-        }
-    });
-    var first = document.querySelector('.auth-card input:not([type=hidden])');
-    if (first) { first.focus(); }
-})();
-</script>
+
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/auth.js' %}" defer></script>{% endblock %}

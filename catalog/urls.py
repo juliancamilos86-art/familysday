@@ -6,7 +6,10 @@ app_name = "catalog"
 
 urlpatterns = [
     path("", views.category_list, name="category_list"),
-    path("<slug:slug>/", views.category_detail, name="category_detail"),
+    path("buscar/", views.product_search, name="product_search"),
+    path("ambiente/<int:pk>/", views.ambiente_detail, name="ambiente_detail"),
+    path("ambiente/<int:pk>/agregar/", views.ambiente_add_to_cart, name="ambiente_add_to_cart"),
     path("producto/<slug:slug>/", views.product_detail, name="product_detail"),
     path("producto/<slug:slug>/resena/", views.add_review, name="add_review"),
+    path("<slug:slug>/", views.category_detail, name="category_detail"),
 ]

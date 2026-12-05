@@ -1,20 +1,25 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ category.name }} - {{ site_name }}{% endblock %}
+{% block meta_description %}{{ category.name }} de {{ site_name }}. {{ category.description|truncatechars:140 }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">{% endblock %}
 
 {% block content %}
-<section class="container section">
-    <header class="category-header">
-        <h1>{{ category.name }}</h1>
-        {% if category.description %}<p>{{ category.description }}</p>{% endif %}
-    </header>
+<header class="container cat-head text-center">
+    <span class="eyebrow-404">Colección</span>
+    <h1 class="section-title title-rgb">{{ category.name }}</h1>
+    {% if category.description %}<p class="text-muted mx-auto mb-1" style="max-width:640px;">{{ category.description }}</p>{% endif %}
+    <p class="text-muted small mb-0">{{ page.paginator.count }} mueble{{ page.paginator.count|pluralize }}</p>
+</header>
+{% include "catalog/includes/catbar.html" with active=category.slug %}
+{% include "catalog/includes/listing.html" %}
 
-    <div class="product-grid">
-        {% for product in products %}
-            {% include "catalog/includes/product_card.html" with product=product %}
-        {% empty %}
-            <p>Pronto tendremos productos disponibles en esta categoría.</p>
-        {% endfor %}
-    </div>
-</section>
+{% if ambientes_cat %}
+<div data-scrolly class="mt-4">
+    {% with escenas=ambientes_cat %}{% include "catalog/includes/ambientes.html" %}{% endwith %}
+</div>
+{% endif %}
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}" defer></script><script src="{% static 'js/look.js' %}" defer></script>{% endblock %}

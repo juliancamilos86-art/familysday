@@ -1,0 +1,74 @@
+<footer class="footer-premium" style="background-color: #0d1b2a; color: #fff; padding: 4rem 0 2rem;">
+    <div class="container">
+        <!-- Métodos de Pago con LOGOS -->
+        <div class="text-center mb-5">
+            <p class="text-white-50 mb-4">Aceptamos múltiples métodos de pago y crédito para tu comodidad.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-4 align-items-center">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Addi_logo.png/320px-Addi_logo.png" alt="Addi" style="height: 30px; background: white; padding: 4px 8px; border-radius: 4px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Sistecredito_logo.png/320px-Sistecredito_logo.png" alt="Sistecrédito" style="height: 30px; background: white; padding: 4px 8px; border-radius: 4px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Visa_Logo.png/320px-Visa_Logo.png" alt="Visa" style="height: 30px; background: white; padding: 4px 8px; border-radius: 4px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/320px-Mastercard-logo.svg.png" alt="Mastercard" style="height: 30px; background: white; padding: 4px 8px; border-radius: 4px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/PSE_logo.png/320px-PSE_logo.png" alt="PSE" style="height: 30px; background: white; padding: 4px 8px; border-radius: 4px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Bancolombia_logo.svg/320px-Bancolombia_logo.svg.png" alt="Bancolombia" style="height: 30px; background: white; padding: 4px 8px; border-radius: 4px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Efecty_logo.png/320px-Efecty_logo.png" alt="Efecty" style="height: 30px; background: white; padding: 4px 8px; border-radius: 4px;">
+            </div>
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1);">
+
+        <!-- Columnas de Información -->
+        <div class="row g-4 mb-5 mt-4">
+            <div class="col-md-3">
+                <h5 class="fw-bold mb-3">{{ site_name }}</h5>
+                <p class="text-white-50 small">{{ site_address }}</p>
+                <div class="d-flex gap-3 mt-3">
+                    {% if site_facebook_url %}
+                    <a href="{{ site_facebook_url }}" target="_blank" rel="noopener" class="text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                            <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                    {% if site_tiktok_url %}
+                    <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener" class="text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-tiktok" viewBox="0 0 16 16">
+                            <path d="M9 0h1.98c.144.715.54 1.617 1.235 2.512C12.895 3.389 13.797 4 15 4v2c-1.753 0-3.07-.814-4-1.829V11a5 5 0 1 1-5-5v2a3 3 0 1 0 3 3V0Z"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3 text-warning">Políticas</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">PQR y Garantías</a></li>
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Políticas de Privacidad</a></li>
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Datos de Contacto</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3 text-warning">Te puede interesar</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="{% url 'core:home' %}" class="text-white-50 text-decoration-none">Inicio</a></li>
+                    <li class="mb-2"><a href="{% url 'catalog:category_list' %}" class="text-white-50 text-decoration-none">Catálogo</a></li>
+                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Blog</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3 text-warning">Contacto</h6>
+                <ul class="list-unstyled text-white-50 small">
+                    <li class="mb-2">📞 +57 320 340 7607</li>
+                    <li class="mb-2">📧 info@familysday.com</li>
+                    <li class="mb-2">📍 Madrid, Cundinamarca</li>
+                </ul>
+            </div>
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1);">
+
+        <!-- Copyright -->
+        <div class="text-center text-white-50 small mt-4">
+            &copy; {% now "Y" %} {{ site_name }}. Todos los derechos reservados.
+        </div>
+    </div>
+</footer>

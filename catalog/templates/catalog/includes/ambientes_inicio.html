@@ -1,0 +1,17 @@
+{% load static %}{% if escenas %}
+<div class="stack-panel home-ambientes" id="ambientes">
+    <link rel="stylesheet" href="{% static 'css/catalogo.css' %}">
+    <div class="container">
+        <div class="sec-head">
+            <div>
+                <span class="eyebrow">Inspírate · Ambientes</span>
+                <h2>{{ config.ambientes_titulo|default:"Compra el ambiente completo" }}</h2>
+                <p>{{ config.ambientes_subtitulo|default:"Toca los números para ver cada mueble o llévate el espacio entero." }}</p>
+            </div>
+            <a class="sec-link" href="{% url 'catalog:category_list' %}">Ver todo el catálogo &rarr;</a>
+        </div>
+    </div>
+    {% include "catalog/includes/ambientes.html" %}
+    <script src="{% static 'js/look.js' %}" defer></script>
+</div>
+{% endif %}

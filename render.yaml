@@ -1,36 +1,54 @@
+# Blueprint de Render para Family's Day. Los secretos se cargan en el panel (sync: false).
 services:
   - type: web
     name: familysday-madrid
-    env: python
+    runtime: python
     plan: free
-    buildCommand: "./build.sh"
-    startCommand: "gunicorn familysday.wsgi:application"
+    buildCommand: ./build.sh
+    startCommand: gunicorn familysday.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_DEBUG
+        value: "0"
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      - key: DJANGO_DEBUG
-        value: "False"
       - key: DJANGO_ALLOWED_HOSTS
-        value: ".onrender.com"
-      - key: PYTHON_VERSION
-        value: "3.11.9"
+        value: familysday-madrid.onrender.com
+      - key: SITE_URL
+        value: https://familysday-madrid.onrender.com
+      - key: DATABASE_URL
+        sync: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
-      - key: SITE_WHATSAPP_NUMBER
-        sync: false
       - key: WOMPI_PUBLIC_KEY
         sync: false
       - key: WOMPI_PRIVATE_KEY
         sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
       - key: WOMPI_EVENTS_SECRET
+        sync: false
+      - key: WOMPI_SANDBOX
+        value: "1"
+      - key: ADDI_CLIENT_ID
+        sync: false
+      - key: ADDI_CLIENT_SECRET
+        sync: false
+      - key: ADDI_ALLY_SLUG
+        sync: false
+      - key: ADDI_SANDBOX
+        value: "1"
+      - key: SISTECREDITO_APP_KEY
+        sync: false
+      - key: SISTECREDITO_APP_TOKEN
         sync: false
       - key: SISTECREDITO_API_KEY
         sync: false
-
-databases:
-  - name: familysday-db
-    plan: free
+      - key: SISTECREDITO_SANDBOX
+        value: "1"

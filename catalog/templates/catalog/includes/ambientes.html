@@ -1,0 +1,39 @@
+{% if escenas %}
+<div data-scrolly>
+{% for e in escenas %}
+<article class="amb" id="{{ e.slug }}" data-scene>
+    <header class="amb__head">
+        <span class="amb__n">{{ forloop.counter|stringformat:"02d" }}</span>
+        <h2 class="amb__title"><a href="{{ e.url }}">{{ e.titulo }}</a></h2>
+        <p class="amb__meta">{{ e.count }} mueble{{ e.count|pluralize }} en este ambiente &middot; Completo por {{ e.total|cop }}</p>
+    </header>
+    <div class="amb__grid">
+        <div class="amb__foto">{% include "catalog/includes/ambiente_hero.html" with e=e primero=forloop.first %}</div>
+        <div class="amb__lado">
+            <aside class="ticket" data-ticket aria-label="Muebles del ambiente {{ e.titulo }}">
+                <header class="ticket__head"><span>{{ e.titulo }}</span><span>{{ forloop.counter|stringformat:"02d" }}/{{ escenas|length|stringformat:"02d" }}</span></header>
+                <p class="ticket__sub">{% if e.descripcion %}{{ e.descripcion|truncatechars:90 }}{% else %}Ambiente completo{% endif %}</p>
+                <ul class="ticket__items">
+                    {% for it in e.ticket %}
+                    <li><a href="{{ it.p.get_absolute_url }}" data-look-n="{{ it.n }}">
+                        <img src="{{ it.p.default_color.image|cdn:'w_120' }}" alt="" loading="lazy" decoding="async">
+                        <span class="n"><i>{{ it.n }}</i>{{ it.label }} &middot; {{ it.p.name }}</span>
+                        <span class="pr">{{ it.p.current_price|cop }}</span>
+                    </a></li>
+                    {% endfor %}
+                </ul>
+                <p class="ticket__total"><span>Ambiente completo</span><b>{{ e.total|cop }}</b></p>
+                <a class="ticket__cta" href="{{ e.url }}">Comprar el ambiente</a>
+                <div class="ticket__bars" aria-hidden="true"></div>
+                <p class="ticket__fine">{{ site_name }} &middot; Fabricación propia en Madrid</p>
+            </aside>
+        </div>
+    </div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<section class="container section text-center">
+    <p class="text-muted py-5">Pronto publicaremos nuestros ambientes. Mientras tanto, explora las colecciones.</p>
+</section>
+{% endif %}

@@ -1,40 +1,64 @@
-from django.db import models
+"""
+Contenido editable del sitio: configuracion general (portada, textos, datos de la
+empresa), banners promocionales, tarjetas de ideas, suscriptores del boletin,
+paginas informativas (politicas) y medios de pago.
+
+Autor: Julian Camilo Quintero Martinez - Junior Infrastructure Engineer
+Fecha: 2026-12-05
+"""
+
 from cloudinary.models import CloudinaryField
+from django.db import models
+from django.urls import reverse
+
 
 class ConfiguracionSitio(models.Model):
-    """
-    Configuración global del sitio editable desde el admin.
-    Solo debe existir un registro (singleton).
-    """
-    # --- Logo del Sitio ---
-    logo = CloudinaryField('Logo del Sitio', blank=True, null=True)
+    """Configuracion global editable desde el admin. Solo existe un registro."""
 
-    # --- Textos del Hero (Banner principal) ---
-    hero_titulo = models.CharField("Título del Hero", max_length=200, default="Somos Importadores - Despachamos a toda Colombia - Modelos Exclusivos")
-    hero_subtitulo = models.TextField("Subtítulo del Hero", blank=True, default="Descubre diseños exclusivos, calidad excepcional y la mejor financiación.")
+    # --- Logo ---
+    logo = CloudinaryField(
+        "Logo del Sitio", blank=True, null=True,
+        help_text="PNG con fondo transparente. En el encabezado se muestra sobre una placa blanca.",
+    )
+
+    # --- Hero (se usa cuando no hay banners activos) ---
+    hero_titulo = models.CharField("Título del Hero", max_length=200, default="Muebles que transforman tu hogar")
+    hero_subtitulo = models.TextField(
+        "Subtítulo del Hero", blank=True,
+        default="Salas, comedores, camas y colchones fabricados con dedicación, con financiación y entrega a domicilio.",
+    )
     hero_boton_texto = models.CharField("Texto del botón", max_length=50, default="Ver Catálogo")
     hero_boton_url = models.CharField("URL del botón", max_length=200, default="/catalogo/")
-    
-    # --- Franja de Beneficios ---
-    beneficio_1 = models.CharField("Beneficio 1", max_length=100, default="DISEÑOS DE VANGUARDIA")
-    beneficio_2 = models.CharField("Beneficio 2", max_length=100, default="IMPORTADORES EXCLUSIVOS")
-    beneficio_3 = models.CharField("Beneficio 3", max_length=100, default="ENVÍOS A TODA COLOMBIA")
-    
-    # --- Sección de Categorías ---
+
+    # --- Franja de beneficios ---
+    beneficio_1 = models.CharField("Beneficio 1", max_length=100, default="FABRICACIÓN PROPIA")
+    beneficio_2 = models.CharField("Beneficio 2", max_length=100, default="ENTREGAS Y ACARREOS")
+    beneficio_3 = models.CharField("Beneficio 3", max_length=100, default="FINANCIACIÓN EN CUOTAS")
+
+    # --- Categorias ---
     categorias_titulo = models.CharField("Título de Categorías", max_length=100, default="Nuestras Categorías")
-    categorias_subtitulo = models.TextField("Subtítulo de Categorías", blank=True, default="Explora cada línea de muebles y encuentra la pieza ideal.")
-    
-    # --- Sección de Ofertas ---
+    categorias_subtitulo = models.TextField(
+        "Subtítulo de Categorías", blank=True, default="Explora cada línea de muebles y encuentra la pieza ideal."
+    )
+
+    # --- Ofertas ---
     ofertas_titulo = models.CharField("Título de Ofertas", max_length=100, default="Ofertas Especiales")
-    ofertas_subtitulo = models.TextField("Subtítulo de Ofertas", blank=True, default="Aprovecha nuestros descuentos por tiempo limitado.")
-    
-    # --- Sección de Confianza (Métodos de pago) ---
+    ofertas_subtitulo = models.TextField(
+        "Subtítulo de Ofertas", blank=True, default="Aprovecha nuestros descuentos por tiempo limitado."
+    )
+
+    # --- Confianza (medios de pago) ---
     confianza_titulo = models.CharField("Título de Confianza", max_length=100, default="Compra con confianza")
-    confianza_subtitulo = models.TextField("Subtítulo de Confianza", blank=True, default="Aceptamos múltiples métodos de pago y financiación.")
-    
-    # --- Sección de Inspiración ---
+    confianza_subtitulo = models.TextField(
+        "Subtítulo de Confianza", blank=True, default="Aceptamos múltiples métodos de pago y financiación."
+    )
+
+    # --- Inspiracion ---
     inspiracion_titulo = models.CharField("Título de Inspiración", max_length=100, default="Inspírate")
-    inspiracion_texto = models.TextField("Texto de Inspiración", blank=True, default="Setups reales con nuestras sillas y escritorios. Etiqueta tus fotos en Instagram para aparecer en nuestra comunidad.")
+    inspiracion_texto = models.TextField(
+        "Texto de Inspiración", blank=True,
+        default="Hogares reales con muebles Family's Day. Etiqueta tus fotos en Instagram para aparecer aquí.",
+    )
     inspiracion_imagen_1 = CloudinaryField("Imagen Inspiración 1", blank=True, null=True)
     inspiracion_imagen_2 = CloudinaryField("Imagen Inspiración 2", blank=True, null=True)
     inspiracion_imagen_3 = CloudinaryField("Imagen Inspiración 3", blank=True, null=True)
@@ -43,11 +67,13 @@ class ConfiguracionSitio(models.Model):
     anuncio_activo = models.BooleanField("Mostrar franja de anuncio", default=True)
     anuncio_texto = models.CharField(
         "Texto de la franja de anuncio", max_length=150,
-        default="Somos importadores directos · Despachamos a toda Colombia",
+        default="Entregas y acarreos en Madrid y toda Colombia · Paga en cuotas con Addi y Sistecrédito",
     )
 
-    # --- Seccion para compras de alto volumen ---
-    mayorista_titulo = models.CharField("Titulo alto volumen", max_length=120, default="¿Compras al por mayor o para proyectos?")
+    # --- Compras de alto volumen ---
+    mayorista_titulo = models.CharField(
+        "Titulo alto volumen", max_length=120, default="¿Compras al por mayor o para proyectos?"
+    )
     mayorista_texto = models.TextField(
         "Texto alto volumen", blank=True,
         default="Hoteles, oficinas y constructoras: te cotizamos por volumen con entrega programada.",
@@ -67,27 +93,50 @@ class ConfiguracionSitio(models.Model):
         default="Muebles con diseño, garantía y financiación para familias de toda Colombia",
     )
 
-    # --- Seccion de productos nuevos ---
+    # --- Recien llegados ---
     nuevos_titulo = models.CharField("Titulo de nuevos productos", max_length=100, default="Recién llegados")
-    nuevos_subtitulo = models.TextField("Subtitulo de nuevos productos", blank=True, default="Las últimas piezas de nuestro catálogo.")
+    nuevos_subtitulo = models.TextField(
+        "Subtitulo de nuevos productos", blank=True, default="Las últimas piezas de nuestro catálogo."
+    )
 
-    # --- Testimonio / comunidad ---
+    # --- Texto destacado ---
     testimonio_texto = models.TextField(
         "Texto destacado", blank=True,
         default="Cada pieza se elige pensando en tu hogar: diseño actual, buen precio y acompañamiento hasta la entrega.",
     )
-    testimonio_autor = models.CharField("Firma del texto destacado", max_length=80, blank=True, default="Family's Day Madrid")
+    testimonio_autor = models.CharField(
+        "Firma del texto destacado", max_length=80, blank=True, default="Family's Day Madrid"
+    )
     testimonio_dato = models.CharField(
-        "Dato opcional (ej: cantidad de clientes)", max_length=80, blank=True, default="",
+        "Dato opcional (ej: cantidad de clientes)", max_length=80, blank=True, default=""
     )
 
-    # --- Guias ---
+    # --- Tarjetas de ideas ---
     guias_titulo = models.CharField("Titulo de las guias", max_length=100, default="Ideas para armar tu hogar")
+
+    # --- Ambientes (catalogo por espacios) ---
+    ambientes_titulo = models.CharField(
+        "Título de los ambientes", max_length=100, default="Compra el ambiente completo"
+    )
+    ambientes_subtitulo = models.CharField(
+        "Subtítulo de los ambientes", max_length=200, blank=True,
+        default="Toca los números para ver cada mueble o llévate el espacio entero.",
+    )
+
+    # --- Guia de medidas (ventana en la ficha de producto) ---
+    guia_medidas = models.TextField(
+        "Guía de medidas", blank=True,
+        help_text="Texto libre o tabla simple (una fila por línea). Si lo dejas vacío, el enlace no se muestra.",
+    )
 
     # --- Datos de la empresa (pie de pagina; se muestran solo si los llenas) ---
     empresa_razon_social = models.CharField("Razon social", max_length=150, blank=True)
     empresa_nit = models.CharField("NIT", max_length=30, blank=True)
     empresa_email = models.EmailField("Correo de contacto", blank=True)
+    horario = models.CharField(
+        "Horario de atención", max_length=120, blank=True,
+        default="Lunes a sábado de 8:00 a. m. a 6:00 p. m.",
+    )
 
     class Meta:
         verbose_name = "Configuración del Sitio"
@@ -138,7 +187,7 @@ class TarjetaGuia(models.Model):
 
 
 class Suscriptor(models.Model):
-    """Correos recogidos por el formulario de newsletter del pie."""
+    """Correos recogidos por el formulario de boletin del pie."""
 
     email = models.EmailField("Correo", unique=True)
     creado = models.DateTimeField("Fecha", auto_now_add=True)
@@ -150,3 +199,45 @@ class Suscriptor(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class PaginaInformativa(models.Model):
+    """Paginas editables del pie: politicas, garantias, entregas, privacidad, etc."""
+
+    titulo = models.CharField("Título", max_length=120)
+    slug = models.SlugField("Slug (URL)", unique=True)
+    contenido = models.TextField("Contenido", help_text="Un párrafo por cada línea en blanco.")
+    activa = models.BooleanField("Activa", default=True)
+    orden = models.PositiveIntegerField("Orden", default=0)
+
+    class Meta:
+        verbose_name = "Página informativa"
+        verbose_name_plural = "Páginas informativas"
+        ordering = ["orden", "titulo"]
+
+    def __str__(self):
+        return self.titulo
+
+    def get_absolute_url(self):
+        return reverse("core:pagina", args=[self.slug])
+
+
+class MedioPago(models.Model):
+    """Medio de pago que se muestra en la portada y en el pie (logo o nombre)."""
+
+    nombre = models.CharField("Nombre", max_length=50)
+    detalle = models.CharField("Detalle corto", max_length=60, blank=True, help_text="Ej: Paga en cuotas.")
+    imagen = CloudinaryField(
+        "Logo (opcional)", blank=True, null=True, folder="familysday/pagos",
+        help_text="PNG o SVG con fondo transparente. Sin logo se muestra el nombre.",
+    )
+    orden = models.PositiveIntegerField("Orden", default=0)
+    activo = models.BooleanField("Activo", default=True)
+
+    class Meta:
+        verbose_name = "Medio de pago"
+        verbose_name_plural = "Medios de pago"
+        ordering = ["orden", "id"]
+
+    def __str__(self):
+        return self.nombre

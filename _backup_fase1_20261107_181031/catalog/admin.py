@@ -1,0 +1,57 @@
+from django.contrib import admin
+from django.utils.html import format_html
+from .models import Category, Product, ProductColor, ProductGalleryImage, Banner, Review
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "order", "icon_preview")
+    list_editable = ("order",)
+    prepopulated_fields = {"slug": ("name",)}
+
+    def icon_preview(self, obj):
+        if obj.icon:
+            return format_html('<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;" />', obj.icon.url)
+        return "-"
+    icon_preview.short_description = "Icono"
+
+
+class ProductColorInline(admin.TabularInline):
+    model = ProductColor
+    extra = 1
+
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ("name", "category", "price", "is_on_offer", "is_active", "image_preview")
+    list_filter = ("category", "is_on_offer", "is_active")
+    list_editable = ("is_on_offer", "is_active")
+    prepopulated_fields = {"slug": ("name",)}
+    inlines = [ProductColorInline]
+
+    def image_preview(self, obj):
+        if obj.default_color:
+            return format_html('<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;" />', obj.default_color.image.url)
+        return "-"
+    image_preview.short_description = "Imagen"
+
+
+@admin.register(Banner)
+class BannerAdmin(admin.ModelAdmin):
+    list_display = ("title", "subtitle", "is_active", "order", "image_preview")
+    list_editable = ("is_active", "order")
+    list_filter = ("is_active",)
+    search_fields = ("title", "subtitle")
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" style="width: 120px; height: 60px; object-fit: cover; border-radius: 8px;" />', obj.image.url)
+        return "-"
+    image_preview.short_description = "Vista previa"
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("product", "user", "rating", "is_approved", "created_at")
+    list_filter = ("is_approved", "rating")
+    search_fields = ("product__name", "user__username", "comment")

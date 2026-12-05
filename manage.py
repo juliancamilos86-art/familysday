@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Utilidad de linea de comandos de Django para familysday."""
+"""Utilidad de linea de comandos de Django para Family's Day."""
 import os
 import sys
 

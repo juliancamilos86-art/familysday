@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ ambiente.title }} - {{ site_name }}{% endblock %}
+{% block meta_description %}{{ ambiente.title }}: compra el ambiente completo de {{ site_name }} o solo los muebles que quieras.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalogo.css' %}"><link rel="stylesheet" href="{% static 'css/ambiente.css' %}">{% endblock %}
+
+{% block content %}
+<section class="ambiente" data-scrolly>
+    <a class="ambiente__volver" href="{% url 'catalog:category_list' %}">&larr; Volver al catálogo</a>
+
+    <div class="ambiente__grid">
+        <div class="ambiente__foto" data-scene>
+            {% include "catalog/includes/ambiente_hero.html" with e=e primero=True %}
+        </div>
+
+        <form class="ambiente__panel" method="post" action="{% url 'catalog:ambiente_add_to_cart' ambiente.pk %}" data-ambiente>
+            {% csrf_token %}
+            <p class="ambiente__kicker">Ambiente completo</p>
+            <h1 class="ambiente__title">{{ ambiente.title }}</h1>
+            {% if ambiente.description %}<p class="text-muted">{{ ambiente.description }}</p>{% endif %}
+            <p class="ambiente__meta"><b data-ambiente-count>{{ muebles|length }}</b> mueble{{ muebles|length|pluralize }} &middot; Quita lo que no necesites y elige color y medida.</p>
+
+            <ul class="ambiente__items">
+                {% for it in muebles %}
+                <li class="aitem" data-ambiente-item data-valor="{{ it.valor }}" data-look-n="{{ it.n }}">
+                    <input class="aitem__check" type="checkbox" name="incluir" value="{{ it.item_id }}" id="inc-{{ it.item_id }}" checked>
+                    <img class="aitem__img" src="{{ it.color_def.image|cdn:'w_240' }}" alt="{{ it.p.name }}" loading="lazy" decoding="async" data-aitem-img>
+                    <div class="aitem__info">
+                        <p class="aitem__top"><span class="aitem__n">{{ it.n }}</span>{% if it.label %}<span class="aitem__label">{{ it.label }}</span>{% endif %}</p>
+                        <a class="aitem__nombre" href="{{ it.p.get_absolute_url }}">{{ it.p.name }}</a>
+                        <p class="aitem__precio">{{ it.p.current_price|cop }}{% if it.p.has_discount %} <s>{{ it.p.price|cop }}</s>{% endif %}</p>
+                        {% if it.colores|length > 1 %}
+                        <div class="aitem__colores" role="radiogroup" aria-label="Color de {{ it.p.name }}">
+                            {% for c in it.colores %}<label class="aitem__color" title="{{ c.name }}"><input type="radio" name="color_{{ it.item_id }}" value="{{ c.pk }}" data-img="{{ c.image|cdn:'w_240' }}"{% if c.pk == it.color_def.pk %} checked{% endif %}><span style="background: {{ c.hex_code }};"></span></label>{% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if it.medidas %}
+                        <select class="aitem__medida" name="medida_{{ it.item_id }}" required aria-label="Medida de {{ it.p.name }}">
+                            <option value="">Elige la medida</option>
+                            {% for m in it.medidas %}<option value="{{ m.m.pk }}" data-precio="{{ m.precio }}"{% if not m.m.is_available %} disabled{% endif %}>{{ m.m.name }}{% if not m.m.is_available %} (agotada){% endif %}</option>{% endfor %}
+                        </select>
+                        {% endif %}
+                    </div>
+                    <label class="aitem__quitar" for="inc-{{ it.item_id }}"><span class="si">Quitar</span><span class="no">Volver a agregar</span></label>
+                </li>
+                {% empty %}
+                <li class="aitem aitem--vacio">Este ambiente todavía no tiene muebles disponibles.</li>
+                {% endfor %}
+            </ul>
+
+            <div class="ambiente__resumen">
+                <p class="ambiente__total"><span>Total del ambiente</span><b data-ambiente-total>{{ total|cop }}</b></p>
+                <button type="submit" class="btn btn-accent btn-lg rounded-pill w-100" data-ambiente-btn{% if not muebles %} disabled{% endif %}>Agregar ambiente al carrito</button>
+                <p class="ambiente__nota">Puedes comprar el ambiente completo o solo los muebles que dejes marcados. Entrega y acarreo se coordinan al pagar.</p>
+            </div>
+        </form>
+    </div>
+
+    {% if otros %}
+    <div class="mt-5">
+        <h2 class="h4 mb-3">Otros ambientes</h2>
+        <div class="d-flex flex-wrap gap-2">
+            {% for o in otros %}<a class="btn btn-ghost rounded-pill" href="{{ o.get_absolute_url }}">{{ o.title }}</a>{% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/look.js' %}" defer></script>
+<script src="{% static 'js/ambiente.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 112" role="img" aria-label="Family's Day">
+  <title>Family's Day</title>
+  <!-- Logo de respaldo: el logo oficial se sube en el panel (Configuracion del sitio > Logo). -->
+  <path d="M18 46 L52 20 L86 46" fill="none" stroke="#10264c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 44 L26 70 L78 70 L78 44" fill="none" stroke="#10264c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="44" y="40" width="9" height="9" fill="#f2b705"/><rect x="55" y="40" width="9" height="9" fill="#f2b705"/>
+  <rect x="44" y="51" width="9" height="9" fill="#f2b705"/><rect x="55" y="51" width="9" height="9" fill="#f2b705"/>
+  <path d="M6 82 C60 62 150 96 214 80 C240 74 262 70 282 74" fill="none" stroke="#f2b705" stroke-width="7" stroke-linecap="round"/>
+  <text x="92" y="64" font-family="Fraunces, 'DM Serif Display', Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" fill="#10264c" letter-spacing="-1">Family's</text>
+  <text x="222" y="64" font-family="Fraunces, 'DM Serif Display', Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" fill="#f2b705" letter-spacing="-1">Day</text>
+  <text x="92" y="86" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5a6b88" letter-spacing="2.4">ALMACEN DE MUEBLES</text>
+</svg>

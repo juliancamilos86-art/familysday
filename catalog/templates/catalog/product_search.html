@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if promocion %}{{ promocion.name }} - {{ site_name }}{% elif q %}Resultados para "{{ q }}" - {{ site_name }}{% else %}Todos los muebles - {{ site_name }}{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">{% endblock %}
+
+{% block content %}
+<header class="container cat-head text-center">
+    {% if promocion %}
+    <span class="eyebrow-404">Promoción -{{ promocion.percent }}%</span>
+    <h1 class="section-title title-rgb">{{ promocion.name }}</h1>
+    <p class="text-muted mx-auto" style="max-width:560px;">Vigente hasta el {{ promocion.ends_at|date:"j \d\e F" }}. El precio con descuento se ve en cada mueble y se aplica en el carrito.</p>
+    {% else %}
+    <span class="eyebrow-404">Catálogo</span>
+    <h1 class="section-title title-rgb">{% if q %}Resultados para “{{ q }}”{% else %}Todos los muebles{% endif %}</h1>
+    {% endif %}
+    <form class="d-flex gap-2 mx-auto mt-3" style="max-width:480px;" action="{% url 'catalog:product_search' %}" method="get" role="search">
+        <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar sofás, camas, comedores..." aria-label="Buscar muebles">
+        <button type="submit" class="btn btn-accent">Buscar</button>
+    </form>
+    <p class="text-muted small mt-3 mb-0">{{ page.paginator.count }} mueble{{ page.paginator.count|pluralize }}</p>
+</header>
+{% include "catalog/includes/catbar.html" with active="" %}
+{% include "catalog/includes/listing.html" %}
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}" defer></script>{% endblock %}

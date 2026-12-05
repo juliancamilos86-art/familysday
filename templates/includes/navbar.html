@@ -1,49 +1,77 @@
 {% load static %}
-<header class="navbar" style="background-color: #10264c; padding: 15px 0;">
-    <div class="container d-flex justify-content-between align-items-center">
-        
-        <!-- Logo / Marca (Izquierda) -->
-        <a href="{% url 'core:home' %}" class="navbar__brand text-white text-decoration-none d-flex align-items-center">
-            {% if config.logo %}
-                <span class="d-inline-flex align-items-center" style="background:#fff; padding:6px 14px; border-radius:12px;"><img src="{{ config.logo.url }}" alt="{{ site_name }}" style="max-height: 44px; width: auto; object-fit: contain;"></span>
-            {% else %}
-                <span class="fw-bold fs-4">{{ site_name }}</span>
-            {% endif %}
+<header class="site-header">
+    <div class="container site-header__inner">
+        <button class="nav-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navMenu" aria-controls="navMenu" aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <a href="{% url 'core:home' %}" class="brand brand--logo" aria-label="{{ site_name }} - Inicio">
+            {% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}
         </a>
 
-        <!-- Enlaces (Centro) -->
-        <nav class="d-none d-md-flex gap-4">
-            <a href="{% url 'catalog:category_list' %}" class="text-white text-decoration-none fw-semibold hover-gold">Catálogo</a>
-            <a href="{{ site_facebook_url }}" target="_blank" rel="noopener" class="text-white text-decoration-none fw-semibold hover-gold">Facebook</a>
-            <a href="{{ site_tiktok_url }}" target="_blank" rel="noopener" class="text-white text-decoration-none fw-semibold hover-gold">TikTok</a>
+        <nav class="nav-links" aria-label="Principal">
+            <a href="{% url 'catalog:category_list' %}">Catálogo</a>
+            {% for c in nav_categories|slice:":4" %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+            {% if pagina_credito %}<a href="{{ pagina_credito.get_absolute_url }}">Compra a cuotas</a>{% endif %}
         </nav>
 
-        <!-- Acciones (Derecha) -->
-        <div class="d-flex align-items-center gap-3">
+        <form class="nav-search" action="{% url 'catalog:product_search' %}" method="get" role="search">
+            <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar muebles..." aria-label="Buscar muebles" maxlength="80">
+            <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+        </form>
+
+        <div class="nav-actions">
+            <button type="button" class="fd-modo" data-tema-toggle role="switch" aria-checked="false" aria-label="Modo claro activado. Cambiar a modo oscuro" title="Cambiar a modo oscuro"><canvas aria-hidden="true"></canvas></button>
             {% if user.is_authenticated %}
-                <span class="text-white-50 small d-none d-lg-block">Hola, {{ user.username }}</span>
-                <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
+                <a href="{% url 'accounts:orders' %}" class="nav-link-text d-none d-xl-inline">Hola, {{ user.first_name|default:user.username }}</a>
+                <form action="{% url 'accounts:logout' %}" method="post" class="m-0 d-none d-sm-block">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-light rounded-pill px-3">Salir</button>
+                    <button type="submit" class="btn btn-sm btn-ghost rounded-pill px-3">Salir</button>
                 </form>
             {% else %}
-                <a href="{% url 'accounts:login' %}" class="text-white text-decoration-none fw-semibold small">Iniciar sesión</a>
-                <a href="{% url 'accounts:signup' %}" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold" style="color: #10264c;">Crear cuenta</a>
+                <a href="{% url 'accounts:login' %}" class="nav-link-text d-none d-sm-inline">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-sm btn-accent rounded-pill px-3 d-none d-sm-inline-block">Crear cuenta</a>
             {% endif %}
-            
-            <!-- Carrito -->
-            <a href="{% url 'orders:cart_detail' %}" class="text-white position-relative text-decoration-none ms-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
-                </svg>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning" style="color: #10264c; font-size: 0.7rem;">
-                    {{ cart_items_count }}
-                </span>
+
+            <a href="{% url 'orders:cart_detail' %}" class="cart-link" aria-label="Carrito ({{ cart_items_count }})">
+                <i class="bi bi-bag"></i>
+                <span class="cart-badge">{{ cart_items_count }}</span>
             </a>
         </div>
     </div>
 </header>
 
-<style>
-    .hover-gold:hover { color: #f1c40f !important; transition: color 0.2s; }
-</style>
+<!-- Menú para celular (el botón solo existe por debajo de 992 px; en escritorio el encabezado no cambia) -->
+<div class="offcanvas offcanvas-start nav-offcanvas" tabindex="-1" id="navMenu" aria-labelledby="navMenuLabel">
+    <div class="offcanvas-header">
+        <span class="brand brand--logo" id="navMenuLabel">{% if config.logo %}<img src="{{ config.logo.url }}" alt="{{ site_name }}">{% else %}<img src="{% static 'img/logo-familysday.svg' %}" alt="{{ site_name }}">{% endif %}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form class="nav-search mb-3" style="display:flex;flex:1 1 auto;" action="{% url 'catalog:product_search' %}" method="get" role="search">
+            <input type="search" name="q" placeholder="Buscar muebles..." aria-label="Buscar muebles" maxlength="80">
+            <button type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+        </form>
+        <nav class="nav-offcanvas__links" aria-label="Menú móvil">
+            <a href="{% url 'core:home' %}">Inicio</a>
+            <a href="{% url 'catalog:category_list' %}">Catálogo por ambientes</a>
+            {% for c in nav_categories %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+            <a href="{% url 'catalog:product_search' %}">Todos los muebles</a>
+            {% if pagina_credito %}<a href="{{ pagina_credito.get_absolute_url }}">Compra a cuotas</a>{% endif %}
+            <a href="{% url 'core:ubicacion' %}?next={{ request.get_full_path|urlencode }}"><i class="bi bi-geo-alt"></i> {% if ubicacion %}Enviar a {{ ubicacion.ciudad }}{% else %}Elige tu ubicación{% endif %}</a>
+        </nav>
+        <hr>
+        {% if user.is_authenticated %}
+            <p class="small mb-2" style="color:#b9c5dc;">Hola, {{ user.first_name|default:user.username }}</p>
+            <div class="d-grid gap-2">
+                <a href="{% url 'accounts:orders' %}" class="btn btn-ghost">Mis pedidos</a>
+                <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-ghost w-100">Salir</button></form>
+            </div>
+        {% else %}
+            <div class="d-grid gap-2">
+                <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Iniciar sesión</a>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-accent">Crear cuenta</a>
+            </div>
+        {% endif %}
+    </div>
+</div>

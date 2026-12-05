@@ -1,35 +1,42 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Catálogo - {{ site_name }}{% endblock %}
+{% block title %}Catálogo de muebles - {{ site_name }}{% endblock %}
+{% block meta_description %}Catálogo de {{ site_name }}: {% for c in categories %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Fabricación propia en Madrid, Cundinamarca.{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalogo.css' %}">{% endblock %}
 
 {% block content %}
-<section class="container section cat-section">
-    <header class="cat-hero">
-        <span class="cat-hero__eyebrow">Catálogo</span>
-        <h1 class="cat-hero__title">Nuestras categorías</h1>
-        <p class="cat-hero__lead">Explora cada línea de muebles y encuentra la pieza ideal para tu hogar.</p>
-    </header>
+<header class="container cat-head text-center">
+    <span class="eyebrow-404">Catálogo</span>
+    <h1 class="section-title title-rgb">Muebles para cada espacio</h1>
+    <p class="text-muted mx-auto" style="max-width:620px;">Elige una colección o déjate inspirar por nuestros ambientes completos.</p>
+</header>
 
-    {% if categories %}
+{% if categories %}
+<section class="container pb-4">
     <div class="cat-grid">
-        {% for category in categories %}
-        <a href="{{ category.get_absolute_url }}" class="cat-card" aria-label="Ver {{ category.name }}">
-            <div class="cat-card__media">
-                {% if category.icon %}
-                    <img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy" decoding="async">
-                {% else %}
-                    <div class="cat-card__placeholder" aria-hidden="true">&#9638;</div>
-                {% endif %}
-            </div>
+        {% for c in categories %}
+        <a class="cat-card" href="{{ c.get_absolute_url }}">
+            <div class="cat-card__media">{% if c.portada %}<img src="{{ c.portada|cdn:'w_800' }}" alt="{{ c.name }}" loading="lazy" decoding="async">{% else %}<i class="bi bi-house-heart" aria-hidden="true"></i>{% endif %}</div>
             <div class="cat-card__body">
-                <h2 class="cat-card__name">{{ category.name }}</h2>
-                <span class="cat-card__arrow" aria-hidden="true"></span>
+                <div>
+                    <h2 class="cat-card__name h4">{{ c.name }}</h2>
+                    <p class="cat-card__desde">{{ c.n }} mueble{{ c.n|pluralize }}{% if c.desde %} · Desde {{ c.desde|cop }}{% endif %}</p>
+                </div>
+                <span class="cat-card__ver">Ver colección <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
             </div>
         </a>
         {% endfor %}
     </div>
-    {% else %}
-    <p class="cat-empty">Pronto publicaremos nuestras categorías.</p>
-    {% endif %}
+</section>
+{% endif %}
+
+{% include "catalog/includes/ambientes.html" %}
+
+<section class="amb-end container pb-5">
+    <a href="{% url 'catalog:product_search' %}" class="btn btn-accent btn-lg rounded-pill px-5">Ver todos los muebles</a>
 </section>
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/look.js' %}" defer></script>{% endblock %}

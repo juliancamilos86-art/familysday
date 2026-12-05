@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Inicio - {{ site_name }}{% endblock %}
+
+{% block content %}
+
+{% if not config or config.anuncio_activo %}
+<div class="fd-announce">{{ config.anuncio_texto|default:"Somos importadores directos · Despachamos a toda Colombia" }}</div>
+{% endif %}
+
+<!-- HERO -->
+{% if banners %}
+<section class="hero-slider position-relative">
+    <div id="bannerCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            {% for banner in banners %}
+            <button type="button" data-bs-target="#bannerCarousel" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Slide {{ forloop.counter }}"></button>
+            {% endfor %}
+        </div>
+        <div class="carousel-inner">
+            {% for banner in banners %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <div class="fd-hero" style="background-image: linear-gradient(rgba(16,38,76,.72), rgba(16,38,76,.72)), url('{{ banner.image.url }}');">
+                    <div class="container">
+                        <div class="col-lg-8">
+                            {% if banner.subtitle %}<span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">OFERTA</span>{% endif %}
+                            <h1 class="display-3 fw-bold text-white mb-4">{{ banner.title|default:config.hero_titulo }}</h1>
+                            {% if banner.subtitle %}<p class="lead text-white mb-5" style="max-width:600px;">{{ banner.subtitle }}</p>{% endif %}
+                            <a href="{% if banner.link_url %}{{ banner.link_url }}{% else %}{% url 'catalog:category_list' %}{% endif %}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill fd-btn-gold">{% if banner.link_url %}Ver más{% else %}{{ config.hero_boton_texto|default:"Ver Catálogo" }}{% endif %}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if banners|length > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#bannerCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#bannerCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
+        {% endif %}
+    </div>
+</section>
+{% else %}
+<section class="fd-hero" style="background-image: linear-gradient(rgba(16,38,76,.72), rgba(16,38,76,.72)), url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1920&q=80');">
+    <div class="container">
+        <div class="col-lg-8">
+            <h1 class="display-3 fw-bold text-white mb-4">{{ config.hero_titulo|default:"Muebles que transforman tu hogar" }}</h1>
+            <p class="lead text-white mb-5" style="max-width:600px;">{{ config.hero_subtitulo|default:"Descubre diseños exclusivos, calidad excepcional y la mejor financiación." }}</p>
+            <a href="{{ config.hero_boton_url|default:'/catalogo/' }}" class="btn btn-lg px-5 py-3 fw-bold rounded-pill fd-btn-gold">{{ config.hero_boton_texto|default:"Ver Catálogo" }}</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- BENEFICIOS -->
+<section class="fd-benefits">
+    <div class="container">
+        <div class="row text-center text-white g-2">
+            <div class="col-md-4"><span class="fw-bold">{{ config.beneficio_1|default:"DISEÑOS DE VANGUARDIA" }}</span></div>
+            <div class="col-md-4"><span class="fw-bold">{{ config.beneficio_2|default:"IMPORTADORES EXCLUSIVOS" }}</span></div>
+            <div class="col-md-4"><span class="fw-bold">{{ config.beneficio_3|default:"ENVÍOS A TODA COLOMBIA" }}</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIAS -->
+<section class="container py-5 mt-3">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold fd-title">{{ config.categorias_titulo|default:"Nuestras Categorías" }}</h2>
+        <p class="text-muted">{{ config.categorias_subtitulo|default:"Explora cada línea de muebles y encuentra la pieza ideal." }}</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+        {% for category in categories %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <a href="{{ category.get_absolute_url }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden fd-hover">
+                    <div class="fd-card-img" style="height:220px;">
+                        {% if category.icon %}<img src="{{ category.icon.url }}" alt="{{ category.name }}" loading="lazy">{% endif %}
+                    </div>
+                    <div class="card-body text-center bg-white py-3">
+                        <h5 class="card-title mb-1 fd-title">{{ category.name }}</h5>
+                        <span class="fd-link">Ver colección →</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- OFERTAS -->
+{% if offers %}
+<section class="py-5" style="background:#f8f9fa;">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-5">
+            <div>
+                <h2 class="display-5 fw-bold fd-title">{{ config.ofertas_titulo|default:"Ofertas Especiales" }}</h2>
+                <p class="text-muted mb-0">{{ config.ofertas_subtitulo|default:"Aprovecha nuestros descuentos por tiempo limitado." }}</p>
+            </div>
+            {% if countdown_promo %}
+            <div class="fd-countdown" data-end="{{ countdown_promo.ends_at|date:'c' }}">
+                <small class="d-block text-uppercase fw-semibold mb-1">{{ countdown_promo.name }} termina en</small>
+                <div class="d-flex gap-2">
+                    <div><b data-u="d">00</b><span>días</span></div>
+                    <div><b data-u="h">00</b><span>hrs</span></div>
+                    <div><b data-u="m">00</b><span>min</span></div>
+                    <div><b data-u="s">00</b><span>seg</span></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <div class="row g-4">
+            {% for product in offers %}
+            {% with img=product.default_color %}
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden fd-hover">
+                    <a href="{{ product.get_absolute_url }}" class="fd-card-img d-block" style="height:250px;">
+                        {% if img %}<img src="{{ img.image.url }}" alt="{{ product.name }}" loading="lazy">{% endif %}
+                        <span class="fd-badge">-{{ product.discount_percent }}%</span>
+                    </a>
+                    <div class="card-body d-flex flex-column p-4">
+                        <p class="text-muted small mb-1 text-uppercase">{{ product.category.name }}</p>
+                        <h5 class="card-title fw-bold mb-2 fd-title">{{ product.name }}</h5>
+                        <div class="mt-auto">
+                            <span class="text-muted text-decoration-line-through small">${{ product.price|floatformat:0 }}</span>
+                            <span class="fs-4 fw-bold d-block fd-title">${{ product.current_price|floatformat:0 }}</span>
+                            <a href="{{ product.get_absolute_url }}" class="btn w-100 mt-3 fw-bold rounded-pill fd-btn-gold">Comprar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'catalog:category_list' %}" class="btn btn-outline-dark rounded-pill px-5">Ver todo el catálogo</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ALTO VOLUMEN -->
+<section class="fd-bulk">
+    <div class="container text-center">
+        <h2 class="fw-bold text-white mb-3">{{ config.mayorista_titulo|default:"¿Compras al por mayor o para proyectos?" }}</h2>
+        <p class="text-white-50 mx-auto mb-4" style="max-width:640px;">{{ config.mayorista_texto|default:"Hoteles, oficinas y constructoras: te cotizamos por volumen con entrega programada." }}</p>
+        <a href="https://wa.me/{{ site_whatsapp_number }}?text=Hola%2C%20quiero%20cotizar%20una%20compra%20por%20volumen" target="_blank" rel="noopener" class="btn btn-lg px-5 fw-bold rounded-pill fd-btn-gold">{{ config.mayorista_boton|default:"Cotizar por WhatsApp" }}</a>
+    </div>
+</section>
+
+<!-- INSPIRACION -->
+{% if inspiracion %}
+<section class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold fd-title">{{ config.inspiracion_titulo|default:"Inspírate" }}</h2>
+        <p class="text-muted">{{ config.inspiracion_texto }}</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+        {% for img in inspiracion %}
+        <div class="col-md-4">
+            <div class="fd-inspire" data-src="{{ img.url }}" role="button" tabindex="0">
+                <img src="{{ img.url }}" alt="Inspiración {{ forloop.counter }}" loading="lazy">
+                <div class="fd-inspire-overlay"><i class="bi bi-zoom-in fs-2"></i></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<div id="zoomModal" class="fd-zoom" role="dialog" aria-label="Imagen ampliada">
+    <span class="fd-zoom-close" aria-label="Cerrar">&times;</span>
+    <img id="zoomedImage" src="" alt="Imagen ampliada">
+</div>
+
+<!-- METODOS DE PAGO -->
+<section class="container py-5">
+    <div class="text-center mb-4">
+        <h3 class="fw-bold fd-title">{{ config.confianza_titulo|default:"Compra con confianza" }}</h3>
+        <p class="text-muted">{{ config.confianza_subtitulo|default:"Aceptamos múltiples métodos de pago y financiación." }}</p>
+    </div>
+    <div class="row justify-content-center g-3 text-center">
+        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0" style="color:#FF6600;">Addi</h5><small class="text-muted">Paga en cuotas</small></div></div>
+        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0" style="color:#004D9F;">Sistecrédito</h5><small class="text-muted">Financia tu compra</small></div></div>
+        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0 fd-title">Wompi</h5><small class="text-muted">Tarjeta / PSE</small></div></div>
+        <div class="col-6 col-md-3"><div class="p-3 border rounded-4 shadow-sm bg-white"><h5 class="fw-bold mb-0 fd-title">Asesor</h5><small class="text-muted">Confirma por WhatsApp</small></div></div>
+    </div>
+</section>
+
+<!-- LLAMADO FINAL -->
+<section class="py-5 text-center" style="background:#f1c40f;">
+    <div class="container">
+        <h2 class="fw-bold fd-title mb-2">{{ config.cta_titulo|default:"Renueva tu hogar hoy" }}</h2>
+        <p class="fd-title mb-4">{{ config.cta_texto|default:"Escríbenos y un asesor te ayuda a elegir, con financiación y envío a toda Colombia." }}</p>
+        <a href="{% url 'catalog:category_list' %}" class="btn btn-lg px-5 fw-bold rounded-pill" style="background:#10264c;color:#fff;">Ver catálogo</a>
+    </div>
+</section>
+
+<style>
+    .fd-title { color:#1B2A4A; }
+    .fd-announce { background:#000; color:#fff; padding:12px 16px; text-align:center; font-size:.95rem; font-weight:500; }
+    .fd-hero { min-height:70vh; display:flex; align-items:center; background-size:cover; background-position:center; }
+    .fd-hero h1 { text-shadow:2px 2px 8px rgba(0,0,0,.5); }
+    .fd-btn-gold { background:#f1c40f; color:#1B2A4A; border:none; box-shadow:0 4px 15px rgba(241,196,15,.4); }
+    .fd-btn-gold:hover { background:#d4ac0d; color:#1B2A4A; }
+    .fd-benefits { background:#1a1a1a; padding:1.5rem 0; }
+    .fd-bulk { background:#10264c; padding:4rem 0; }
+    .fd-link { color:#10264c; font-weight:600; font-size:.9rem; }
+    .fd-hover { transition:transform .3s ease, box-shadow .3s ease; }
+    .fd-hover:hover { transform:translateY(-8px); box-shadow:0 1rem 3rem rgba(0,0,0,.15) !important; }
+    .fd-card-img { position:relative; overflow:hidden; background:#f8f9fa; }
+    .fd-card-img img { width:100%; height:100%; object-fit:cover; transition:transform .4s ease; }
+    .fd-hover:hover .fd-card-img img { transform:scale(1.08); }
+    .fd-badge { position:absolute; top:12px; left:12px; background:#d62828; color:#fff; font-weight:700; padding:4px 12px; border-radius:999px; font-size:.9rem; }
+    .fd-countdown { background:#10264c; color:#fff; padding:12px 18px; border-radius:14px; }
+    .fd-countdown b { display:block; font-size:1.6rem; line-height:1; text-align:center; }
+    .fd-countdown span { display:block; font-size:.65rem; text-transform:uppercase; text-align:center; opacity:.8; }
+    .fd-inspire { position:relative; border-radius:16px; overflow:hidden; cursor:zoom-in; height:350px; box-shadow:0 4px 15px rgba(0,0,0,.1); }
+    .fd-inspire img { width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+    .fd-inspire:hover img { transform:scale(1.08); }
+    .fd-inspire-overlay { position:absolute; inset:0; background:rgba(16,38,76,.4); display:flex; align-items:center; justify-content:center; color:#fff; opacity:0; transition:opacity .3s ease; }
+    .fd-inspire:hover .fd-inspire-overlay { opacity:1; }
+    .fd-zoom { display:none; position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.9); align-items:center; justify-content:center; cursor:zoom-out; }
+    .fd-zoom img { max-width:90%; max-height:90%; border-radius:8px; }
+    .fd-zoom-close { position:absolute; top:16px; right:32px; color:#fff; font-size:48px; line-height:1; }
+</style>
+
+<script>
+(function () {
+    // Zoom de imagenes de inspiracion
+    var modal = document.getElementById('zoomModal');
+    var big = document.getElementById('zoomedImage');
+    function close() { modal.style.display = 'none'; }
+    document.querySelectorAll('.fd-inspire').forEach(function (el) {
+        function open() { big.src = el.dataset.src; modal.style.display = 'flex'; }
+        el.addEventListener('click', open);
+        el.addEventListener('keydown', function (e) { if (e.key === 'Enter') open(); });
+    });
+    modal.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+    // Cuenta regresiva de la promocion
+    var cd = document.querySelector('.fd-countdown');
+    if (cd) {
+        var end = new Date(cd.dataset.end).getTime();
+        var q = function (u) { return cd.querySelector('[data-u="' + u + '"]'); };
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        function tick() {
+            var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+            q('d').textContent = pad(Math.floor(s / 86400));
+            q('h').textContent = pad(Math.floor(s % 86400 / 3600));
+            q('m').textContent = pad(Math.floor(s % 3600 / 60));
+            q('s').textContent = pad(s % 60);
+            if (s === 0) { clearInterval(timer); }
+        }
+        var timer = setInterval(tick, 1000);
+        tick();
+    }
+})();
+</script>
+
+{% endblock %}

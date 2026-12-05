@@ -1,0 +1,82 @@
+/* Family's Day - Ambiente completo. Usa solo las variables de color de la tienda. */
+.ambiente { max-width: var(--max-width); margin: 0 auto; padding: 24px 16px 72px; }
+.ambiente__volver { display: inline-block; margin-bottom: 18px; color: var(--muted); text-decoration: none; font-size: .9rem; }
+.ambiente__volver:hover { color: var(--text); }
+.ambiente__grid { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 992px) { .ambiente__grid { grid-template-columns: minmax(320px, 520px) 1fr; gap: 48px; } }
+.ambiente__foto { position: relative; }
+@media (min-width: 992px) { .ambiente__foto { position: sticky; top: calc(var(--header-h, 70px) + 20px); } }
+.ambiente__foto .scene__hero { margin: 0 auto; }
+.ambiente__foto .scene__hero--maniqui { width: min(100%, 360px); }
+.ambiente .look__dot.is-fuera { opacity: .25; }
+
+.ambiente__kicker { margin: 0 0 4px; color: var(--muted); font: 600 .74rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.ambiente__title { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1; }
+.ambiente__meta { margin: 10px 0 18px; color: var(--muted); }
+.ambiente__meta b { color: var(--text); }
+
+.ambiente__items { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 12px; }
+.aitem {
+    position: relative; display: grid; grid-template-columns: 84px 1fr auto; gap: 14px; align-items: start;
+    padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+    transition: opacity .25s var(--ease), border-color .25s var(--ease);
+}
+.aitem:hover { border-color: var(--muted); }
+.aitem--vacio { display: block; color: var(--muted); }
+.aitem__check { position: absolute; opacity: 0; pointer-events: none; }
+.aitem__img { width: 84px; height: 105px; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); display: block; }
+.aitem__info { min-width: 0; display: grid; gap: 6px; }
+.aitem__top { margin: 0; display: flex; gap: 8px; align-items: center; }
+.aitem__n {
+    padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+    font: 700 .7rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.aitem__label { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; }
+.aitem__nombre { color: var(--text); text-decoration: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aitem__nombre:hover { color: var(--accent); }
+.aitem__precio { margin: 0; font-weight: 700; }
+.aitem__precio s { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: .85em; }
+.aitem__colores { display: flex; flex-wrap: wrap; gap: 6px; }
+.aitem__color input { position: absolute; opacity: 0; }
+.aitem__color span { display: block; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; }
+.aitem__color input:checked + span { border-color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+.aitem__color input:focus-visible + span { outline: 2px solid var(--accent-3); outline-offset: 2px; }
+.aitem__medida {
+    max-width: 200px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text);
+}
+.aitem__quitar {
+    align-self: center; cursor: pointer; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    color: var(--muted); font-size: .78rem; font-weight: 600; white-space: nowrap; user-select: none;
+}
+.aitem__quitar:hover { color: var(--text); border-color: var(--accent); }
+.aitem__quitar .no { display: none; }
+.aitem.is-fuera { opacity: .5; }
+.aitem.is-fuera .aitem__img { filter: grayscale(1); }
+.aitem.is-fuera .aitem__nombre { text-decoration: line-through; }
+.aitem.is-fuera .aitem__quitar { color: var(--accent); border-color: var(--accent); opacity: 1; }
+.aitem.is-fuera .aitem__quitar .si { display: none; }
+.aitem.is-fuera .aitem__quitar .no { display: inline; }
+.aitem__check:focus-visible ~ .aitem__quitar { outline: 2px solid var(--accent-3); outline-offset: 2px; }
+
+.ambiente__resumen { padding: 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.ambiente__total { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.ambiente__total b { color: var(--text); font-size: 1.5rem; letter-spacing: 0; }
+.ambiente__nota { margin: 10px 0 0; color: var(--muted); font-size: .82rem; text-align: center; }
+@media (max-width: 575px) {
+    .aitem { grid-template-columns: 72px 1fr; }
+    .aitem__img { width: 72px; height: 90px; }
+    .aitem__quitar { grid-column: 1 / -1; justify-self: start; }
+}
+
+
+
+/* ==========================================================================
+   Family's Day: compra de un ambiente completo (/catalogo/ambiente/<id>/).
+   Autor: Julian Camilo Quintero Martinez - Junior Infrastructure Engineer
+   Fecha: 2026-12-05
+   ========================================================================== */
+.ambiente__foto .scene__hero { aspect-ratio: auto; display: block; border-radius: 22px; box-shadow: var(--shadow); }
+.ambiente__foto .scene__hero > img { width: 100%; height: auto; }
+.ambiente__kicker { color: var(--accent-deep); }
+.aitem__img { object-fit: cover; }

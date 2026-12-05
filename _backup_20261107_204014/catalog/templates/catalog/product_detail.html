@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container section product-detail" data-product-app>
+
+    <!-- GALERÍA DE IMAGEN (Agrandada y Clickeable) -->
+    <div class="product-detail__gallery">
+        <img data-product-image
+             src="{{ product.default_color.image.url }}"
+             alt="{{ product.name }} - {{ product.default_color.name }}"
+             class="product-detail__main-img"
+             id="mainProductImage"
+             style="cursor: zoom-in; width: 100%; max-width: 600px; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: transform 0.3s ease;">
+    </div>
+
+    <div class="product-detail__info">
+        <p class="product-detail__category" style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: #888;">{{ product.category.name }}</p>
+        <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #1B2A4A;">{{ product.name }}</h1>
+
+        <div class="product-detail__price" style="margin-bottom: 1.5rem;">
+            {% if product.is_on_offer %}
+                <span class="product-detail__price--old" style="text-decoration: line-through; color: #999; font-size: 1.2rem;">${{ product.price|floatformat:0 }}</span>
+                <span class="product-detail__price--offer" style="font-size: 2rem; font-weight: bold; color: #1B2A4A;">${{ product.offer_price|floatformat:0 }}</span>
+            {% else %}
+                <span style="font-size: 2rem; font-weight: bold; color: #1B2A4A;">${{ product.price|floatformat:0 }}</span>
+            {% endif %}
+        </div>
+
+        <p class="product-detail__description" style="line-height: 1.8; color: #555; margin-bottom: 2rem;">{{ product.description }}</p>
+
+        {% if product.colors.all %}
+        <div class="color-selector" style="margin-bottom: 2rem;">
+            <span class="color-selector__label">Color: <strong data-selected-color-name>{{ product.default_color.name }}</strong></span>
+            <div class="color-selector__swatches" role="radiogroup" aria-label="Selecciona un color" style="margin-top: 10px;">
+                {% for color in product.colors.all %}
+                <button type="button"
+                        class="color-swatch {% if color.is_default %}color-swatch--active{% endif %}"
+                        style="--swatch-color: {{ color.hex_code }}; width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: all 0.2s;"
+                        data-color-id="{{ color.id }}"
+                        data-color-name="{{ color.name }}"
+                        data-color-image="{{ color.image.url }}"
+                        role="radio"
+                        aria-checked="{% if color.is_default %}true{% else %}false{% endif %}"
+                        aria-label="Color {{ color.name }}">
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <form action="{% url 'orders:add_to_cart' product.id %}" method="post" class="add-to-cart-form" style="display: flex; gap: 15px; align-items: flex-end; background: #f9f9f9; padding: 20px; border-radius: 12px;">
+            {% csrf_token %}
+            <input type="hidden" name="color_id" data-selected-color-input value="{{ product.default_color.id }}">
+            <label style="display: flex; flex-direction: column; font-weight: bold; font-size: 0.9rem;">
+                Cantidad
+                <input type="number" name="quantity" value="1" min="1" class="quantity-input" style="margin-top: 5px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; width: 80px;">
+            </label>
+            <button type="submit" class="btn btn--primary" style="padding: 15px 30px; font-size: 1.1rem; border-radius: 8px; font-weight: bold; flex-grow: 1; background-color: #f1c40f; color: #1B2A4A; border: none; cursor: pointer; transition: background 0.3s;">Agregar al carrito</button>
+        </form>
+    </div>
+</section>
+
+<!-- MODAL PARA LA IMAGEN (LIGHTBOX) -->
+<div id="imageModal" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center; cursor: zoom-out;">
+    <span id="closeModal" style="position: absolute; top: 20px; right: 40px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer;">&times;</span>
+    <img id="modalImage" style="max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 0 20px rgba(255,255,255,0.2);">
+</div>
+
+<!-- SECCIÓN DE PRODUCTOS RELACIONADOS -->
+{% if related_products %}
+<section class="container section related-products" style="margin-top: 4rem; border-top: 1px solid #eee; padding-top: 3rem;">
+    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A; margin-bottom: 2rem;">También te puede interesar</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem;">
+        {% for rel in related_products %}
+        <a href="{{ rel.get_absolute_url }}" style="text-decoration: none; color: inherit; display: block; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.05)'">
+            <div style="height: 200px; overflow: hidden; background: #f4f4f4; display: flex; align-items: center; justify-content: center;">
+                {% if rel.default_color %}
+                    <img src="{{ rel.default_color.image.url }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                {% endif %}
+            </div>
+            <div style="padding: 1.2rem;">
+                <p style="font-size: 0.8rem; color: #888; text-transform: uppercase; margin-bottom: 0.5rem;">{{ rel.category.name }}</p>
+                <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; color: #1B2A4A;">{{ rel.name }}</h3>
+                <p style="font-size: 1.2rem; font-weight: bold; color: #1B2A4A;">${{ rel.current_price|floatformat:0 }}</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- SECCIÓN DE RESEÑAS -->
+<section class="container section reviews" style="margin-top: 4rem;">
+    <h2 class="section__title" style="font-size: 2rem; color: #1B2A4A;">
+        reseñas
+        {% if product.average_rating %}
+            <span class="reviews__average" style="font-size: 1.2rem; color: #f1c40f; margin-left: 10px;">{{ product.average_rating }} / 5 ★ ({{ product.approved_reviews.count }})</span>
+        {% endif %}
+    </h2>
+
+    {% if review_form %}
+        <form method="post" action="{% url 'catalog:add_review' product.slug %}" enctype="multipart/form-data" class="review-form" style="background: #f9f9f9; padding: 2rem; border-radius: 12px; margin-bottom: 2rem;">
+            {% csrf_token %}
+            <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                Calificación
+                {{ review_form.rating }}
+            </label>
+            <label style="display: block; margin-bottom: 1rem; font-weight: bold;">
+                Comentario
+                {{ review_form.comment }}
+            </label>
+            <button type="submit" class="btn btn--primary" style="padding: 10px 20px; background-color: #1B2A4A; color: white; border: none; border-radius: 8px; cursor: pointer;">Publicar reseña</button>
+        </form>
+    {% elif user_has_reviewed %}
+        <p style="background: #e8f5e9; padding: 1rem; border-radius: 8px; color: #2e7d32;">Ya dejaste tu reseña en este producto. ★acias!</p>
+    {% else %}
+        <p><a href="{% url 'accounts:login' %}?next={{ request.path }}" style="color: #1B2A4A; font-weight: bold;">Inicia sesión</a> o
+           <a href="{% url 'accounts:signup' %}" style="color: #1B2A4A; font-weight: bold;">crea una cuenta</a> para dejar tu reseña.</p>
+    {% endif %}
+
+    <div class="review-list" style="margin-top: 2rem;">
+        {% for review in product.approved_reviews %}
+        <article class="review-card" style="background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 1rem; border-left: 4px solid #f1c40f;">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <strong style="color: #1B2A4A; font-size: 1.1rem;">{{ review.user.username }}</strong>
+                <span class="review-card__stars" style="color: #f1c40f;">{{ review.stars }}</span>
+                <time style="color: #999; font-size: 0.9rem;">{{ review.created_at|date:"d/m/Y" }}</time>
+            </header>
+            <p style="color: #555; line-height: 1.6;">{{ review.comment }}</p>
+            {% if review.image %}
+                <div style="margin-top: 1rem;">
+                    <img src="{{ review.image.url }}" alt="Imagen de la reseña" style="max-width: 100%; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                </div>
+            {% endif %}
+        </article>
+        {% empty %}
+        <p style="color: #888; font-style: italic;">Este producto todavía no tiene reseñas. ★© el primero en comentar!</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/color-switch.js' %}" defer></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        const mainImg = document.getElementById('mainProductImage');
+        const closeBtn = document.getElementById('closeModal');
+
+        // Abrir modal al hacer clic en la imagen principal
+        mainImg.addEventListener('click', function() {
+            modal.style.display = 'flex';
+            modalImg.src = this.src; // Toma la imagen actual (por si cambiaron el color)
+        });
+
+        // Cerrar modal
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        // Cerrar si se hace clic fuera de la imagen
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Cerrar con la tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.style.display === 'flex') {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Actualizar la imagen del modal si el usuario cambia de color
+        const colorSwatches = document.querySelectorAll('.color-swatch');
+        colorSwatches.forEach(swatch => {
+            swatch.addEventListener('click', function() {
+                const newImage = this.getAttribute('data-color-image');
+                if (newImage) {
+                    // Pequeño retraso para que el otro script actualice primero la imagen principal
+                    setTimeout(() => {
+                        modalImg.src = newImage;
+                    }, 50);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

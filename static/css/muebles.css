@@ -1,0 +1,34 @@
+/* Family's Day - complementos de la tienda de muebles.
+   Autor: Julian Camilo Quintero Martinez - Junior Infrastructure Engineer
+   Fecha: 2026-12-05 */
+
+/* Ficha tecnica del mueble */
+.ficha { display: grid; gap: 0; margin: 0 0 22px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.ficha > div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--line); font-size: .93rem; }
+.ficha > div:first-child { border-top: 0; }
+.ficha dt { margin: 0; color: var(--muted); font-weight: 600; }
+.ficha dd { margin: 0; color: var(--text); }
+@media (max-width: 575px) { .ficha > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Fichas de medios de pago con su color de marca */
+.chip--addi { color: #ff6600; border-color: rgba(255, 102, 0, .45); font-weight: 700; }
+.chip--sistecredito { color: #0b4fa3; border-color: rgba(11, 79, 163, .45); font-weight: 700; }
+html[data-theme="dark"] .chip--sistecredito { color: #7db4ff; border-color: rgba(125, 180, 255, .5); }
+
+/* Panel de compra del ambiente */
+.ambiente__panel { min-width: 0; }
+.ambiente .look__dot.is-fuera { opacity: .25; }
+
+/* Ofertas y medidas con recargo */
+.size-options label small { opacity: .75; font-weight: 500; }
+.home-ambientes { padding-top: 24px; }
+
+/* Logo: el SVG de respaldo no trae ancho propio, se fija para que la placa blanca lo muestre */
+.brand--logo img { height: 44px; width: auto; min-width: 120px; object-fit: contain; display: block; }
+.navbar .nav-link, .nav-main a, .nav-links a { white-space: nowrap; }
+
+/* Fila de destacados con pocos muebles: no se estiran a todo el ancho */
+.feature-tiles.cols-1 { max-width: 560px; margin: 0 auto; }
+.feature-tiles.cols-2 { max-width: 980px; margin: 0 auto; }
+.feature-tiles.cols-3 { max-width: 1300px; margin: 0 auto; }
+.feature-tiles.cols-1 .feature-tile__media, .feature-tiles.cols-2 .feature-tile__media { aspect-ratio: 4 / 3; }
