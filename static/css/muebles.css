@@ -37,3 +37,17 @@ html[data-theme="dark"] .chip--sistecredito { color: #7db4ff; border-color: rgba
 .brand--foto, .pie-noche__logo--placa.brand--foto, html[data-theme="light"] .pie-noche__logo--placa.brand--foto { background: transparent !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
 .brand--foto img, .pie-noche__logo--placa.brand--foto img { mix-blend-mode: screen; height: 54px; width: auto; max-width: 230px; min-width: 0; }
 @media (max-width: 575px) { .brand--foto img { height: 44px; } }
+
+/* Ficha del mueble: la foto se ve completa (sin recortar) dentro de un marco fijo,
+   asi no salta la pagina al cambiar de color. */
+.pd__main {
+    aspect-ratio: auto; width: 100%; height: auto; min-height: 260px; max-height: min(78vh, 780px);
+    object-fit: contain; object-position: center;
+    background: radial-gradient(ellipse at 50% 40%, #ffffff, #f1ece2 75%);
+    transition: opacity .25s var(--ease);
+}
+html[data-theme="dark"] .pd__main { background: radial-gradient(ellipse at 50% 40%, #1d3a6e, #10264c 75%); }
+.pd__thumb { width: 82px; height: 82px; background: #f1ece2; }
+.pd__thumb img { object-fit: contain; }
+html[data-theme="dark"] .pd__thumb { background: #142a52; }
+@media (min-width: 992px) { .pd > div:first-child { position: sticky; top: calc(var(--header-h, 76px) + 16px); } }

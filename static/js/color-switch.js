@@ -1,6 +1,6 @@
 /**
  * Ficha de producto: selector de color (cambia la foto y la galeria sin recargar),
- * miniaturas, visor ampliado y guia de tallas. Lee solo data-attributes y el
+ * miniaturas, visor ampliado y guia de medidas. Lee solo data-attributes y el
  * JSON de galerias que entrega el template (#gallery-data).
  */
 (function () {
@@ -17,12 +17,21 @@
 
     function setMain(url, alt) {
         if (!main || !url) return;
+        if (main.getAttribute("src") === url) return;
         main.classList.add("is-swapping");
-        window.setTimeout(function () {
+        var pre = new Image();
+        var listo = false;
+        function poner() {
+            if (listo) return;
+            listo = true;
             main.src = url;
             if (alt) main.alt = alt;
             main.classList.remove("is-swapping");
-        }, 150);
+        }
+        /* se cambia cuando la nueva foto ya cargo, para no ver un hueco */
+        pre.onload = poner; pre.onerror = poner;
+        pre.src = url;
+        window.setTimeout(poner, 1200);
     }
 
     function renderThumbs(colorId) {
@@ -36,7 +45,7 @@
             b.className = "pd__thumb" + (i === 0 ? " is-active" : "");
             b.setAttribute("aria-label", "Ver foto " + (i + 1));
             var im = document.createElement("img");
-            im.src = url; im.alt = ""; im.loading = "lazy";
+            im.src = url.replace(/([,\/])w_\d+/, "$1w_240"); im.alt = ""; im.loading = "lazy";
             b.appendChild(im);
             b.addEventListener("click", function () {
                 thumbsBox.querySelectorAll(".pd__thumb").forEach(function (t) { t.classList.remove("is-active"); });

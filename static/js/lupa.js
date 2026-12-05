@@ -1,4 +1,4 @@
-/* Family's Day - Lupa para ver los muebles.
+/* Family's Day - Lupa para ver los muebles (corregida 2026-12-05: sigue al color elegido).
    Al pasar el mouse sobre un mueble (o la foto del ambiente) aparece una lupa circular que la agranda.
    En celular: mantener el dedo presionado un instante y arrastrar. Se pide una version mas grande
    de la foto solo cuando hace falta. Respeta "reducir animaciones". */
@@ -12,7 +12,6 @@
 
     var lente = null, vidrio = null, insignia = null;
     var visible = false, ultX = 0, ultY = 0, tactil = false, pendiente = false;
-    var altas = typeof WeakMap === "function" ? new WeakMap() : null;
     var tTimer = null, tInicio = null, tActivo = false;
 
     function crear() {
@@ -73,14 +72,18 @@
         return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, esc: esc, ang: ang, op: op };
     }
 
-    function grande(src) { return src.replace(/([,\/])w_\d+/, "$1w_1500"); }
+    /* Version grande de la foto para que el zoom se vea nitido */
+    function grande(src) { return src.replace(/([,\/])w_\d+/, "$1w_2000"); }
+    /* Se guarda por direccion de la foto, no por elemento: si el cliente cambia de color,
+       la foto principal cambia de direccion y la lupa usa la nueva. */
+    var altas = {};
     function fuente(img) {
         var base = img.currentSrc || img.src || "";
-        if (!altas) return base;
-        var r = altas.get(img);
+        if (!base) return "";
+        var r = altas[base];
         if (!r) {
-            r = { url: grande(base), listo: false, base: base };
-            altas.set(img, r);
+            r = { url: grande(base), listo: false };
+            altas[base] = r;
             if (r.url !== base) {
                 var pre = new Image();
                 pre.onload = function () { r.listo = true; if (visible) pedir(); };
@@ -98,7 +101,7 @@
             if (el === lente || (lente && lente.contains(el))) continue;
             if (el.matches && el.matches(NO)) return null;
             if (el.closest && el.closest(NO)) return null;
-            if (el.tagName === "IMG" && el.closest(SEL) && el.naturalWidth) return el;
+            if (el.tagName === "IMG" && el.closest(SEL) && el.naturalWidth && !el.classList.contains("is-swapping")) return el;
         }
         return null;
     }

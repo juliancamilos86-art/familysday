@@ -14,11 +14,12 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Prefetch, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import ReviewForm
-from django.utils import timezone
+from core.templatetags.shop import cdn
 
+from .forms import ReviewForm
 from .models import Ambiente, AmbienteItem, Category, Product, Promotion, attach_promotions
 
 ORDENES = {
@@ -196,7 +197,7 @@ def product_detail(request, slug):
 
     colores = list(product.colors.all())
     default_color = next((c for c in colores if c.is_default), colores[0] if colores else None)
-    galerias = {str(c.id): [c.image.url] + [g.image.url for g in c.gallery.all()] for c in colores}
+    galerias = {str(c.id): [cdn(c.image, "w_1400")] + [cdn(g.image, "w_1400") for g in c.gallery.all()] for c in colores}
 
     medidas = []
     for m in product.medidas.all():

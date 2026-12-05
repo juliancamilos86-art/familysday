@@ -12,7 +12,7 @@
     <!-- GALERIA -->
     <div>
         {% if default_color %}
-        <img data-product-image src="{{ default_color.image|cdn:'w_1400' }}" alt="{{ product.name }} - {{ default_color.name }}" class="pd__main">
+        <img data-product-image src="{{ default_color.image|cdn:'w_1400' }}" alt="{{ product.name }} - {{ default_color.name }}" class="pd__main" data-zoom="2.6">
         <div class="pd__thumbs" data-thumbs></div>
         {% else %}
         <div class="pd__main d-flex align-items-center justify-content-center text-muted"><i class="bi bi-image fs-1"></i></div>
